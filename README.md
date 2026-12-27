@@ -1,17 +1,61 @@
-# Cruelty Squad, native on Apple Silicon Macs (unofficial, version 2.1)
+<p align="center">
+  <img src="assets/readme/banner.png" width="100%" alt="Silicon Squad. Cruelty Squad for Mac: native on Apple Silicon, version 2.1, 1000+ fps.">
+</p>
+
+# Silicon Squad
+
+**Cruelty Squad as a native Apple Silicon app. Unofficial, version 2.1.**
 
 Build scripts and patches that turn your own Windows copy of Cruelty Squad into a native
 arm64 macOS app. No game files are in this repository: you need the game (the folder with
 `crueltysquad.pck`, for example from Steam's Windows depot).
 
-What you get compared with running the Windows build through a translation layer, measured
-on an M5 Max: every level starts above 1000 fps at 1280×720, levels load in about a quarter
-of a second each, behaviour is the same at any frame rate, and the settings screen gains
-VSync, an FPS cap, an FPS counter, and hardware ray traced reflections that also show your
-own body. Details, measurements, known differences and what was not tested: [NOTES.md](NOTES.md).
+<p align="center">
+  <img src="assets/readme/stats.png" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the frame rate of version 1. 1.8 times the frame rate of version 2. Hardware ray traced reflections.">
+</p>
+
+Measured on an M5 Max at 1280×720 with vsync off, at the view each level starts with.
+Versions 1 and 2 are earlier builds of this same port.
+
+<p align="center"><img src="assets/readme/divider.png" width="100%" alt=""></p>
+
+## What you get
+
+- **Speed.** Every level starts above 1000 fps; the slowest runs at 1135.
+- **Short loads.** A level loads in about a quarter of a second.
+- **The same game at any frame rate.** The scripts whose behaviour depended on the frame
+  rate are patched, and nothing else in the game's scripts is changed.
+- **Ray traced reflections.** Metal hardware ray tracing in place of the screen-space
+  reflections, and they show your own body.
+- **Five new settings**, stored next to your saves:
+
+<p align="center">
+  <img src="assets/readme/settings.png" width="100%" alt="Added to the game's settings screen: VSync, Show FPS, Ray Tracing and Render Thread checkboxes, and an FPS Cap slider from 60 to 1000 or off, used while VSync is off.">
+</p>
+
+Details, known differences and what was not tested: [NOTES.md](NOTES.md).
 
 Spoiler note: `tools/make_script_patches.py`, `gamepatch/port/player_body.gd` and `test/`
 contain names and short lines of code from the game.
+
+<p align="center"><img src="assets/readme/divider.png" width="100%" alt=""></p>
+
+## Numbers
+
+<p align="center">
+  <img src="assets/readme/fps.png" width="100%" alt="Frames per second at the start of each of the 19 levels, for versions 1, 2 and 2.1. Version 1 runs at 203 to 371 fps, version 2 at 427 to 3023, version 2.1 at 1135 to 3138. Version 2.1 is above 1000 fps in every level.">
+</p>
+
+| | Version 1 | Version 2 | Version 2.1 |
+|---|---|---|---|
+| Levels at 1000 fps or more | 0 of 19 | 9 of 19 | **19 of 19** |
+| Slowest level | 203 fps | 427 fps | **1135 fps** |
+| With ray traced reflections: levels at 1000 fps or more | no ray tracing | 6 of 19 | **17 of 19** |
+
+Every level's numbers, ray tracing, other resolutions, loading times and how they were
+measured: [NOTES.md](NOTES.md).
+
+<p align="center"><img src="assets/readme/divider.png" width="100%" alt=""></p>
 
 ## Building
 
@@ -43,8 +87,13 @@ Needs an Apple Silicon Mac, macOS 14 or later, Xcode, Python 3 and `pip install 
 Saves and settings are in `~/Library/Application Support/Godot/app_userdata/Cruelty Squad/`,
 in the same formats as the Windows version.
 
+<p align="center"><img src="assets/readme/divider.png" width="100%" alt=""></p>
+
 ## Status
 
 Tested by scripts on one Mac only (M5 Max, macOS 27.3); nobody has played it through, and
 Steam achievements and playtime were not tested. The engine patch is a change to Godot
 (MIT licensed); the game belongs to its developer. Not affiliated with either.
+
+The pictures on this page are drawn by `tools/make_readme_art.py` in the spirit of the
+game's look. Nothing in them is taken from the game.
