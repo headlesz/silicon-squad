@@ -68,6 +68,8 @@ organs.
 
 Reflections are traced by the ray tracing hardware. You are in them. You turn out to have a body.
 
+Steam still knows. It counts your hours and hands out the achievements, same as on Windows.
+
 The settings screen has grown five new things:
 
 <p align="center">
@@ -145,8 +147,7 @@ You need an Apple Silicon Mac, macOS 14 or newer, Xcode, Python 3 and `pip insta
 ## Liability
 
 I've played it on an M5 Max with macOS 27.3 and it runs great. That is the only Mac it has ever
-touched. Everything I didn't play was tested by scripts on the same machine. Steam achievements and
-playtime: no idea.
+touched. Everything I didn't play was tested by scripts on the same machine.
 
 The engine patch is a change to Godot (MIT licensed). The game belongs to its developer, who has
 nothing to do with this and neither does Godot.

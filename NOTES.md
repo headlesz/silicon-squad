@@ -210,7 +210,7 @@ Frames per second at the starting view of each level, 1280×720, vsync off, the 
 - No scripted test ran the final app on screen: every run of this round was made with builds that never show their window, because test runs on screen take over keyboard and mouse (the engine binary that is in the app was run that way too, for the stress test). The window appearing, full screen and vsync as seen on the display are covered by that play only; that code did not change since version 2, where it was tested on screen.
 - The player's body was looked at in front of a test mirror in five levels and on one reflecting wall that belongs to a level, with scripted key presses; not on stairs, slopes or moving floors, and not while swimming or climbing.
 - No race detector run: ThreadSanitizer builds of the engine hang at start-up on this macOS version, so the render thread and the ray threads rest on code review, AddressSanitizer runs and long scripted runs.
-- Steam (achievements) was not exercised: no Steam client was running during the tests.
+- Steam was not part of the scripted tests: no Steam client was running during them. The owner of this repository has since played with Steam running, and both achievements and playtime work.
 - Only this Mac (M5 Max, macOS 27.3). Ray tracing needs Apple Silicon and macOS 14 or later; on older systems the option is greyed out. No Intel build was made.
 
 ## Left for another day
