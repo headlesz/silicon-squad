@@ -91,8 +91,8 @@ in the same formats as the Windows version.
 
 ## Status
 
-Tested by scripts on one Mac only (M5 Max, macOS 27.3); nobody has played it through, and
-Steam achievements and playtime were not tested. The engine patch is a change to Godot
+I've played it on an M5 Max (macOS 27.3) and it runs great. Beyond that it is tested by
+scripts on that one Mac only, and Steam achievements and playtime were not tested. The engine patch is a change to Godot
 (MIT licensed); the game belongs to its developer. Not affiliated with either.
 
 The pictures on this page are drawn by `tools/make_readme_art.py` in the spirit of the

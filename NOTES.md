@@ -206,8 +206,8 @@ Frames per second at the starting view of each level, 1280×720, vsync off, the 
 
 ## What was not checked
 
-- Nobody played it. The tests load levels, stand and turn at the starting point, fly a camera through each level, fire weapons, open the settings screen and press keys by script. Anything that only shows while playing through a level was not seen.
-- The final app was not started on screen. Every run of this round was made with builds that never show their window, because test runs on screen take over keyboard and mouse; the engine binary that is in the app was run that way too (the stress test, without a window). What that leaves untested for this build: the window appearing, full screen, and vsync as seen on the display. That code did not change since version 2, where it was tested on screen.
+- Played only by the owner of this repository, after the scripted tests: on screen, in full screen, with vsync and ray tracing on, and it runs great. That was ordinary play, not a level by level comparison with the Windows release. The scripted tests load levels, stand and turn at the starting point, fly a camera through each level, fire weapons, open the settings screen and press keys.
+- No scripted test ran the final app on screen: every run of this round was made with builds that never show their window, because test runs on screen take over keyboard and mouse (the engine binary that is in the app was run that way too, for the stress test). The window appearing, full screen and vsync as seen on the display are covered by that play only; that code did not change since version 2, where it was tested on screen.
 - The player's body was looked at in front of a test mirror in five levels and on one reflecting wall that belongs to a level, with scripted key presses; not on stairs, slopes or moving floors, and not while swimming or climbing.
 - No race detector run: ThreadSanitizer builds of the engine hang at start-up on this macOS version, so the render thread and the ray threads rest on code review, AddressSanitizer runs and long scripted runs.
 - Steam (achievements) was not exercised: no Steam client was running during the tests.
