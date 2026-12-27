@@ -11,11 +11,12 @@ arm64 macOS app. No game files are in this repository: you need the game (the fo
 `crueltysquad.pck`, for example from Steam's Windows depot).
 
 <p align="center">
-  <img src="assets/art/stats.png" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the frame rate of version 1. 1.8 times the frame rate of version 2. Hardware ray traced reflections.">
+  <img src="assets/art/tiles.png" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the speed of a plain recompile. 1135 fps in the slowest level. Hardware ray traced reflections.">
 </p>
 
 Measured on an M5 Max at 1280×720 with vsync off, at the view each level starts with.
-Versions 1 and 2 are earlier builds of this same port.
+The plain recompile is the Windows game built natively for the Mac on the same engine,
+before any of the frame rate work in this repository.
 
 <p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
 
@@ -43,17 +44,19 @@ contain names and short lines of code from the game.
 ## Numbers
 
 <p align="center">
-  <img src="assets/art/fps.png" width="100%" alt="Frames per second at the start of each of the 19 levels, for versions 1, 2 and 2.1. Version 1 runs at 203 to 371 fps, version 2 at 427 to 3023, version 2.1 at 1135 to 3138. Version 2.1 is above 1000 fps in every level.">
+  <img src="assets/art/chart.png" width="100%" alt="Frames per second at the start of each of the 19 levels. The plain recompile runs at 203 to 371 fps, Silicon Squad at 1135 to 3138, above 1000 fps in every level.">
 </p>
 
-| | Version 1 | Version 2 | Version 2.1 |
-|---|---|---|---|
-| Levels at 1000 fps or more | 0 of 19 | 9 of 19 | **19 of 19** |
-| Slowest level | 203 fps | 427 fps | **1135 fps** |
-| With ray traced reflections: levels at 1000 fps or more | no ray tracing | 6 of 19 | **17 of 19** |
+| | Plain recompile | Silicon Squad |
+|---|---|---|
+| Levels at 1000 fps or more | 0 of 19 | **19 of 19** |
+| Slowest level | 203 fps | **1135 fps** |
+| Fastest level | 371 fps | **3138 fps** |
+| With ray traced reflections: levels at 1000 fps or more | no ray tracing | **17 of 19** |
 
 Every level's numbers, ray tracing, other resolutions, loading times and how they were
-measured: [NOTES.md](NOTES.md).
+measured: [NOTES.md](NOTES.md), the development notes, where the plain recompile is called
+version 1.
 
 <p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
 

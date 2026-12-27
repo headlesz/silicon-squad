@@ -3,7 +3,7 @@
 //   clang -O2 -fno-objc-arc -framework Foundation -framework CoreGraphics -framework CoreText \
 //         -framework ImageIO tools/readme_art.m -o /tmp/readme_art && /tmp/readme_art assets/art
 //
-// A second argument draws one picture only: banner, stats, fps, settings, divider or textures.
+// A second argument draws one picture only: banner, tiles, chart, settings, divider or textures.
 //
 // A small ray tracer with crude models, low resolution textures made up from noise and few
 // colours. Models and textures are all generated here; nothing is taken from the game.
@@ -833,8 +833,8 @@ static void stats(NSString *dir) {
 	Img *im = img_new(W, H, v3(0, 0, 0));
 	struct { NSString *big; float sx, yaw; Img *w, *f, *a, *b; V l; NSString *t1, *t2; } q[4] = {
 		{ @"19/19", 0.52f, 7, T_flesh, T_cobble, T_slime, T_rust, { 1.7f, 1.5f, 1.2f }, @"levels start", @"above 1000 fps" },
-		{ @"6.5x", 0.70f, -11, T_marble, T_wood, T_rust, T_micro, { 1.5f, 1.6f, 1.3f }, @"the frame rate", @"of version 1" },
-		{ @"1.8x", 0.70f, 10, T_blocks, T_marble, T_marble, T_flesh, { 1.8f, 1.2f, 1.3f }, @"the frame rate", @"of version 2" },
+		{ @"6.5x", 0.70f, -11, T_marble, T_wood, T_rust, T_micro, { 1.5f, 1.6f, 1.3f }, @"the speed of a", @"plain recompile" },
+		{ @"1135", 0.60f, 10, T_blocks, T_marble, T_marble, T_flesh, { 1.8f, 1.2f, 1.3f }, @"fps in the", @"slowest level" },
 		{ @"RT", 0.60f, 10, T_wall, T_blocks, T_metal, T_rust, { 1.5f, 1.4f, 1.4f }, @"ray traced", @"reflections" },
 	};
 	for (int i = 0; i < 4; i++) {
@@ -845,18 +845,17 @@ static void stats(NSString *dir) {
 		text(im, SCRAWL, 17, q[i].t2, x + TW / 2.f, H - 9, hex(RED), 1, v3(0, 0, 0), 1);
 		border(im, x, 0, TW, H, v3(0.55f, 0.45f, 0.25f), v3(0.12f, 0.08f, 0.05f), 2);
 	}
-	save(im, dir, @"stats.png", 2, 12);
+	save(im, dir, @"tiles.png", 2, 12);
 }
 
-static const int V1[19] = { 318, 304, 214, 231, 244, 211, 322, 203, 306, 371, 326, 357, 319, 328, 281, 227, 257, 283, 318 };
-static const int V2[19] = { 1262, 861, 527, 670, 700, 494, 1556, 427, 1765, 2739, 1236, 3023, 1194, 1131, 752, 938, 898, 967, 1049 };
-static const int V21[19] = { 1734, 1612, 1149, 1546, 1527, 1135, 1993, 1475, 2841, 2996, 2347, 3138, 1693, 2362, 1523, 1890, 1668, 1749, 1967 };
-static const uint32_t SER[3] = { 0x3f8a4a, 0x74c24a, 0xdcff5a }; // one hue, dark to light
+// The Windows game recompiled for the Mac as it is, and this version.
+static const int OLD[19] = { 318, 304, 214, 231, 244, 211, 322, 203, 306, 371, 326, 357, 319, 328, 281, 227, 257, 283, 318 };
+static const int NEW[19] = { 1734, 1612, 1149, 1546, 1527, 1135, 1993, 1475, 2841, 2996, 2347, 3138, 1693, 2362, 1523, 1890, 1668, 1749, 1967 };
+static const uint32_t SER[2] = { 0x4f9e4c, 0xdcff5a }; // one hue, dark to light
 
 static void mark(Img *im, int x, int y, int k) {
 	V c = hex(SER[k]);
-	if (k == 0) { fill(im, x - 2, y - 2, 5, 5, c, 1); fill(im, x - 1, y - 1, 3, 3, v3(0.04f, 0.02f, 0.03f), 1); }
-	else if (k == 1) fill(im, x - 2, y - 2, 5, 5, c, 1);
+	if (k == 0) { fill(im, x - 3, y - 3, 7, 7, c, 1); fill(im, x - 1, y - 1, 3, 3, v3(0.04f, 0.02f, 0.03f), 1); }
 	else for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) if (abs(i) + abs(j) <= 4) *P(im, x + i, y + j) = c;
 }
 static void chart(NSString *dir) {
@@ -869,8 +868,8 @@ static void chart(NSString *dir) {
 	text(im, SCRAWL, 22, @"Frames per second at the start of each level", 26, 40, hex(RED), 0, v3(0, 0, 0), 1);
 	text(im, SCRAWL, 14, @"1280 x 720, vsync off, M5 Max, best of 3 runs", 27, 57, hex(0xa8a888), 0, v3(0, 0, 0), 0);
 	int x = 32;
-	NSString *nm[3] = { @"version 1", @"version 2", @"version 2.1" };
-	for (int k = 0; k < 3; k++) { mark(im, x, 71, k); x += 10; x += text(im, SCRAWL, 15, nm[k], x, 76, hex(PALE), 0, v3(0, 0, 0), 0) + 24; }
+	NSString *nm[2] = { @"plain recompile", @"Silicon Squad" };
+	for (int k = 0; k < 2; k++) { mark(im, x, 71, k); x += 10; x += text(im, SCRAWL, 15, nm[k], x, 76, hex(PALE), 0, v3(0, 0, 0), 0) + 24; }
 	int B = Y0 + 19 * R;
 #define FX(v) (X0 + (int)roundf((v) / 3300.f * (X1 - X0)))
 	for (int t = 0; t <= 3000; t += 1000) {
@@ -880,11 +879,11 @@ static void chart(NSString *dir) {
 	for (int i = 0; i < 19; i++) {
 		int y = Y0 + i * R + R / 2;
 		text(im, SCRAWL, 14, [NSString stringWithFormat:@"%d", i], 50, y + 5, hex(0xa8a888), 2, v3(0, 0, 0), 0);
-		fill(im, FX(V1[i]), y, FX(V21[i]) - FX(V1[i]), 1, v3(0.42f, 0.32f, 0.30f), 1);
-		mark(im, FX(V1[i]), y, 0); mark(im, FX(V2[i]), y, 1); mark(im, FX(V21[i]), y, 2);
-		if (V21[i] == 1135 || V21[i] == 3138) text(im, SCRAWL, 15, [NSString stringWithFormat:@"%d", V21[i]], FX(V21[i]) + 9, y + 5, hex(PALE), 0, v3(0, 0, 0), 0);
+		fill(im, FX(OLD[i]), y, FX(NEW[i]) - FX(OLD[i]), 1, v3(0.42f, 0.32f, 0.30f), 1);
+		mark(im, FX(OLD[i]), y, 0); mark(im, FX(NEW[i]), y, 1);
+		if (NEW[i] == 1135 || NEW[i] == 3138) text(im, SCRAWL, 15, [NSString stringWithFormat:@"%d", NEW[i]], FX(NEW[i]) + 9, y + 5, hex(PALE), 0, v3(0, 0, 0), 0);
 	}
-	save(im, dir, @"fps.png", 2, 16);
+	save(im, dir, @"chart.png", 2, 16);
 }
 
 static void check(Img *im, int x, int y, bool on, NSString *s) {
@@ -960,8 +959,8 @@ int main(int argc, char **argv) {
 			return 0;
 		}
 		if (!only.length || [only isEqual:@"banner"]) banner(dir);
-		if (!only.length || [only isEqual:@"stats"]) stats(dir);
-		if (!only.length || [only isEqual:@"fps"]) chart(dir);
+		if (!only.length || [only isEqual:@"tiles"]) stats(dir);
+		if (!only.length || [only isEqual:@"chart"]) chart(dir);
 		if (!only.length || [only isEqual:@"settings"]) settings(dir);
 		if (!only.length || [only isEqual:@"divider"]) divider(dir);
 	}
