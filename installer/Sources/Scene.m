@@ -660,6 +660,10 @@ static void icon(const SSInput *in) {
 	*O->view = v; O->count = nT;
 }
 
+// For filming a loop of this many seconds (0: live). Rhythms are bent to fit it a whole number of times, and the camera stands still.
+double ss_loop = 0;
+static float W(float speed) { return ss_loop > 0 ? fmaxf(1, roundf(speed * (float)ss_loop / (2 * (float)M_PI))) * 2 * (float)M_PI / (float)ss_loop : speed; }
+
 void ss_frame(const SSInput *in, SSOut *out) {
 	O = out; nT = nM = nC = nL = 0;
 	if (in->mode == SS_ICON) { icon(in); return; }
@@ -673,14 +677,16 @@ void ss_frame(const SSInput *in, SSOut *out) {
 	if (in->mode == SS_FEED) { we = lerpv(we, v3(-0.55f, 1.30f, 5.2f), 0.55f * in->hover); wa = lerpv(wa, v3(-0.35f, 1.38f, 0), 0.55f * in->hover); }
 	if (in->mode == SS_TASTE) { we = v3(-0.42f, 1.28f, 5.3f); wa = v3(-0.26f, 1.42f, 0); }
 	if (in->mode == SS_FAIL) { we = v3(-0.35f, 1.20f, 5.7f); wa = v3(-0.12f, 1.48f, 0); }
-	if (in->mode == SS_BUILD) { we = v3(0.12f + 0.20f * idle * sinf(t * 0.17f), 1.62f, 6.35f); wa = v3(0.12f, 1.47f, 0); }
+	if (in->mode == SS_BUILD) { we = v3(0.12f + 0.20f * idle * sinf(t * W(0.17f)), 1.62f, 6.35f); wa = v3(0.12f, 1.47f, 0); }
 	if (in->mode == SS_DONE) { we = v3(0.10f, 0.80f, 6.2f); wa = v3(0.10f, 1.60f, 0); }
+	if (ss_loop > 0) { we = v3(0.12f, 1.42f, 6.3f); wa = v3(0.12f, 1.52f, 0); if (in->mode == SS_BUILD) { we = v3(0.12f, 1.62f, 6.35f); wa = v3(0.12f, 1.47f, 0); } }
 	eye = easev(eye, we, 2.6f, dt); aim = easev(aim, wa, 2.6f, dt);
-	V sway = v3(0.05f * idle * sinf(t * 0.5f) + 0.10f * in->mouseX * idle, 0.03f * idle * sinf(t * 0.37f) + 0.05f * in->mouseY * idle, 0);
+	V sway = v3(0.05f * idle * sinf(t * W(0.5f)) + 0.10f * in->mouseX * idle, 0.03f * idle * sinf(t * W(0.37f)) + 0.05f * in->mouseY * idle, 0);
+	if (ss_loop > 0) sway = v3(0, 0, 0);
 	shake = in->mode == SS_FAIL && in->modeTime < 0.5 ? (float)(0.5 - in->modeTime) * idle : 0;
-	V from = add(add(eye, sway), v3(0.10f * shake * sinf(t * 71), 0.10f * shake * sinf(t * 83), 0));
+	V from = add(add(eye, sway), v3(0.10f * shake * sinf(t * W(71)), 0.10f * shake * sinf(t * W(83)), 0));
 	F cam; cam.o = from; cam.z = norm(sub(from, aim)); cam.x = norm(cross(v3(0, 1, 0), cam.z)); cam.y = cross(cam.z, cam.x);
-	cam = rotz(cam, -1.0f + 0.5f * idle * sinf(t * 0.23f));
+	cam = rotz(cam, -1.0f + (ss_loop > 0 ? 0 : 0.5f * idle * sinf(t * W(0.23f))));
 
 	// Where the pointer is, in the room.
 	float tanf_ = tanf(41 * M_PI / 360), asp = in->w / (float)in->h;
@@ -705,7 +711,7 @@ void ss_frame(const SSInput *in, SSOut *out) {
 	for (NSUInteger i = 0; i < title.length; i++) {
 		Glyph *g = glyph(@"Rockwell-Bold", [title characterAtIndex:i]);
 		float a = in->calm ? 1 : clampf((float)(t - 0.15 - 0.07 * i) / 0.55f, 0, 1), drop = (1 - a) * (1 - a) * 5 - (a < 1 ? 0.35f * sinf(a * (float)M_PI) : 0);
-		float wob = idle * (sinf(t * 0.9f + i * 0.7f) * 1.6f + cheer * sinf(t * 5 + i * 0.9f) * 5), hop = idle * cheer * 0.09f * fabsf(sinf(t * 4 + i * 0.5f));
+		float wob = idle * (sinf(t * W(0.9f) + i * 0.7f) * 1.6f + cheer * sinf(t * W(5) + i * 0.9f) * 5), hop = idle * cheer * 0.09f * fabsf(sinf(t * W(4) + i * 0.5f));
 		F q = at(w, x + 0.35f, 0.5f + drop + hop, 0);
 		q = at(roty(rotz(q, 9 * (h2(i, 1, 5) - 0.5f) + wob), 20 * (h2(i, 2, 5) - 0.5f) + wob * 1.4f), -0.35f, -0.5f + 0.05f * (h2(i, 3, 5) - 0.5f), 0);
 		letter(q, g, 0.55f, tf, ts, x * 0.42f, 0.42f);
@@ -714,22 +720,22 @@ void ss_frame(const SSInput *in, SSOut *out) {
 
 	// The one in the monitor.
 	float want = 0, brow = 0, chew = 0;
-	if (in->mode == SS_FEED) want = 0.92f * in->hover + (in->hover < 0.1f && fmodf(t, 11) > 9.2f && fmodf(t, 11) < 10.4f ? 0.45f * fabsf(sinf(t * 7)) * idle : 0);
-	if (in->mode == SS_TASTE) { chew = 1; want = 0.10f + 0.42f * fabsf(sinf(t * 8.5f)); }
-	if (in->mode == SS_BUILD) { chew = 0.7f; want = 0.05f + 0.30f * powf(fabsf(sinf(t * 4.2f)), 2); }
-	if (in->mode == SS_DONE) want = 0.35f + 0.18f * sinf(t * 6) * idle;
+	if (in->mode == SS_FEED) want = 0.92f * in->hover + (ss_loop == 0 && in->hover < 0.1f && fmodf(t, 11) > 9.2f && fmodf(t, 11) < 10.4f ? 0.45f * fabsf(sinf(t * W(7))) * idle : 0);
+	if (in->mode == SS_TASTE) { chew = 1; want = 0.10f + 0.42f * fabsf(sinf(t * W(8.5f))); }
+	if (in->mode == SS_BUILD) { chew = 0.7f; want = 0.05f + 0.30f * powf(fabsf(sinf(t * W(4.2f))), 2); }
+	if (in->mode == SS_DONE) want = 0.35f + 0.18f * sinf(t * W(6)) * idle;
 	if (in->mode == SS_FAIL) { brow = 1; want = in->modeTime < 0.7 ? 0.8f : 0; }
 	FACE.open = clampf(ease(FACE.open, want, 16, dt), 0, 1);
 	FACE.brow = ease(FACE.brow, brow, 8, dt);
-	FACE.chew = chew * sinf(t * 8.5f);
+	FACE.chew = chew * sinf(t * W(8.5f));
 	FACE.lookx = clampf(lx * 1.4f + 0.45f, -1, 1); FACE.looky = clampf(ly * 1.3f + 0.1f, -1, 1);
-	float bl = fmodf(t + 1.3f, 4.7f); FACE.blink = bl < 0.16f && idle > 0 ? sinf(bl / 0.16f * (float)M_PI) : 0;
+	float bl = fmodf(t + 1.3f, ss_loop > 0 ? (float)ss_loop : 4.7f); FACE.blink = bl < 0.16f && idle > 0 ? sinf(bl / 0.16f * (float)M_PI) : 0;
 	face_paint(out->face);
 	int shell = mat(T_plastic, v3(1.0f, 0.95f, 0.85f), 0, 0.03f, 0.2f, 0), scr = mat(NULL, v3(1.25f, 1.25f, 1.25f), 0.9f, 0.05f, 0.3f, 0), dk = mat(T_metal, v3(0.8f, 0.1f, 0.1f), 0.4f, 0, 0, 0), crate = mat(T_wood, v3(1.2f, 1.2f, 1.2f), 0, 0, 0, 0);
-	float gulp = (in->mode == SS_TASTE || in->mode == SS_BUILD) ? 0.018f * sinf(t * 8.5f) * idle * (in->mode == SS_TASTE ? 1.6f : 1) : 0;
+	float gulp = (in->mode == SS_TASTE || in->mode == SS_BUILD) ? 0.018f * sinf(t * W(8.5f)) * idle * (in->mode == SS_TASTE ? 1.6f : 1) : 0;
 	F m = roty(scl(at(r, -1.40f, 0, 0.55f), 1.32f, 1.32f, 1.32f), 17);
 	box(roty(at(m, 0, 0.17f, 0), -3), 0.62f, 0.17f, 0.5f, crate, 0.8f);
-	F mm = rotz(at(m, 0, 0.34f, 0), 1.2f * sinf(t * 0.8f) * idle + 120 * gulp);
+	F mm = rotz(at(m, 0, 0.34f, 0), 1.2f * sinf(t * W(0.8f)) * idle + 120 * gulp);
 	monitor(scl(rotx(mm, -5 * in->hover - 3 * FACE.brow), 1 + gulp, 1 - gulp, 1), shell, scr, dk);
 
 	// The squad: three hang about, nod along and cheer. While the game is being built small ones march round the crate, more and more of them.
@@ -737,16 +743,18 @@ void ss_frame(const SSInput *in, SSOut *out) {
 	crowd = ease(crowd, in->mode == SS_BUILD ? 1 : 0, 2.5f, dt);
 	static const float hx[3] = { -2.72f, -0.05f, 0.42f }, hz[3] = { -0.35f, -0.45f, -2.3f }, hy[3] = { 22, 4, -6 };
 	for (int i = 0; i < 3; i++) {
-		float hop = cheer * 0.16f * fabsf(sinf(t * 5 + i)) * idle, nod = crowd * idle * powf(fabsf(sinf(t * 4.2f)), 2);
-		Pose ps = { 0, cheer * (0.75f + 0.25f * sinf(t * 5 + i) * idle), 7 * sinf(t * 0.6f + i * 2) * idle, 5 * sinf(t * 0.45f + i * 1.7f) * idle + 9 * cheer * sinf(t * 5 + i) * idle, 0.12f + 0.12f * sinf(t * 1.6f + i * 1.4f) * idle + 0.45f * nod };
+		float hop = cheer * 0.16f * fabsf(sinf(t * W(5) + i)) * idle, nod = crowd * idle * powf(fabsf(sinf(t * W(4.2f))), 2);
+		Pose ps = { 0, cheer * (0.75f + 0.25f * sinf(t * W(5) + i) * idle), 7 * sinf(t * W(0.6f) + i * 2) * idle, 5 * sinf(t * W(0.45f) + i * 1.7f) * idle + 9 * cheer * sinf(t * W(5) + i) * idle, 0.12f + 0.12f * sinf(t * W(1.6f) + i * 1.4f) * idle + 0.45f * nod };
 		agent(roty(scl(at(r, hx[i], hop, hz[i]), 0.90f, 0.90f, 0.90f), hy[i]), s, ps, look);
 	}
 	march += (float)fmin(in->dt, 0.1) * 0.62f * (in->calm ? 0.35f : 1);
+	if (ss_loop > 0) march = (float)(fmod(t / ss_loop, 1) * 3) * 2 * (float)M_PI / 9; // everybody ends up where somebody else began
 	enum { SMALL = 9 };
 	for (int i = 0; i < SMALL && crowd > 0.01f; i++) {
 		float up = smooth(0, 1, (in->progress * 1.15f - (i - 1) / (float)SMALL) * 12) * crowd;
+		if (ss_loop > 0) up = 1;
 		if (up <= 0.01f) continue;
-		float a = -march + i * 2 * (float)M_PI / SMALL + 1.1f, step = sinf(march * 21 + i * 2.1f), rx_ = 1.42f, rz_ = 1.22f;
+		float a = -march + i * 2 * (float)M_PI / SMALL + 1.1f, step = sinf(a * 21), rx_ = 1.42f, rz_ = 1.22f;
 		Pose ps = { 34 * step, 0, 0, 4 * step, 0 };
 		F f = at(r, -1.40f + rx_ * cosf(a), 0.015f * fabsf(step) - (1 - up) * 0.85f, 0.62f + rz_ * sinf(a));
 		agent(roty(scl(f, 0.40f, 0.40f, 0.40f), atan2f(rx_ * sinf(a), -rz_ * cosf(a)) * 180 / (float)M_PI), s, ps, look);

@@ -1,79 +1,92 @@
 <p align="center">
-  <img src="assets/art/banner.png" width="100%" alt="Silicon Squad: Cruelty Squad for Mac. Native on Apple Silicon, unofficial, version 2.1. Three men in suits with microchips for heads stand next to an old monitor with a grinning face in it.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/banner.png"><img src="assets/art/loops/banner.webp" width="100%" alt="Silicon Squad: Cruelty Squad for Mac. Native on Apple Silicon, unofficial, version 2.1. Three men in suits with microchips for heads march on the spot next to an old monitor with a talking face in it."></picture>
 </p>
 
 # Silicon Squad
 
-**Cruelty Squad as a native Apple Silicon app. Unofficial, version 2.1.**
+Cruelty Squad, native on Apple Silicon. Version 2.1. Nobody asked for this.
 
-An installer that turns your own Windows copy of Cruelty Squad into a native Mac app, in
-about 15 seconds on an M5 Max. No game files come with it or are in this repository: you
-need to own the game.
-
-<p align="center">
-  <a href="https://github.com/headlesz/silicon-squad/releases/latest/download/Silicon-Squad-Installer.dmg"><img src="assets/art/download.png" width="300" alt="Download for Mac"></a>
-</p>
-
-<p align="center">Apple Silicon, macOS 14 or later. Signed, and notarized by Apple.</p>
+You own a Mac. You own a Windows game. This is a condition, and it can be treated. The
+installer eats your Cruelty Squad folder and about 15 seconds later (on an M5 Max) there is a
+Mac app where there was none. It brings no game files of its own. Buy the game.
 
 <p align="center">
-  <img src="assets/art/tiles.png" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the speed of a plain recompile. 1135 fps in the slowest level. Hardware ray traced reflections.">
+  <a href="https://github.com/headlesz/silicon-squad/releases/latest/download/Silicon-Squad-Installer.dmg"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/download.png"><img src="assets/art/loops/download.webp" width="300" alt="Download for Mac"></picture></a>
 </p>
 
-Measured on an M5 Max at 1280×720 with vsync off, at the view each level starts with.
-The plain recompile is the Windows game built natively for the Mac on the same engine,
-before any of the frame rate work in this repository.
+<p align="center">Apple Silicon, macOS 14 or newer. Signed and notarized: Apple has looked inside and raised no objection.</p>
 
-<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/tiles.png"><img src="assets/art/loops/tiles.webp" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the speed of a plain recompile. 1135 fps in the slowest level. Hardware ray traced reflections."></picture>
+</p>
 
-## Installing
+M5 Max, 1280×720, vsync off, standing where each level puts you. A plain recompile is what you
+have after building the same engine for the Mac and going home. I did not go home.
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/divider.png"><img src="assets/art/loops/divider.webp" width="100%" alt=""></picture>
+</p>
+
+## Feeding
 
 1. [Download the installer](https://github.com/headlesz/silicon-squad/releases/latest/download/Silicon-Squad-Installer.dmg) and open it.
-2. Drop your Cruelty Squad folder on the monitor. That is the Windows version's folder, the one
-   with `crueltysquad.exe` and `crueltysquad.pck` in it. If the game is installed in Steam
-   (or in Steam inside CrossOver) on the same Mac, the installer usually finds it by itself.
-3. Press Install, then Play.
+2. There is a face in a monitor. Put your Cruelty Squad folder in its mouth. It wants the Windows
+   one, with `crueltysquad.exe` and `crueltysquad.pck` inside. If Steam already has the game on
+   this Mac, also the Steam in CrossOver, it usually smells it by itself.
+3. Press Install. Small men will march in circles. Do not help them.
+4. Press Play.
 
 <p align="center">
-  <img src="assets/art/installer-feed.png" width="49%" alt="The installer: a low-poly scene with a grinning face in an old monitor, its mouth wide open, and a panel that says Feed me your game.">
-  <img src="assets/art/installer-build.png" width="49%" alt="The installer at work: small men with microchips for heads march around the monitor while the panel shows Building, 62 percent.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/installer-feed.png"><img src="assets/art/loops/installer-feed.webp" width="49%" alt="The installer: a low-poly scene with a face in an old monitor that opens its mouth wide, and a panel that says Feed me your game."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/installer-build.png"><img src="assets/art/loops/installer-build.webp" width="49%" alt="The installer at work: small men with microchips for heads march around the monitor while the panel shows Building, 62 percent."></picture>
 </p>
 
-- **The folder** is on any PC that has the game: in Steam, right-click it, then Manage, then
-  Browse local files. Copy that folder to your Mac.
-- **Your save is safe.** The installer can't write to it, and checks before and after that
-  nothing in it changed. Saves have the same format as on Windows and are in
-  `~/Library/Application Support/Godot/app_userdata/Cruelty Squad/`.
-- **It needs 1 GB of free space** and nothing else: no Xcode, no Terminal. A Cruelty Squad that
-  is already in the folder you install to goes to the Trash.
+No folder? Any PC with the game has one. In Steam, right-click the game, Manage, Browse local
+files. Carry it to your Mac with your own hands.
 
-<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+Your save is not food. The installer has no way to write to it, and it counts every byte before
+and after to be sure. It sits in `~/Library/Application Support/Godot/app_userdata/Cruelty Squad/`
+and has the same format as on Windows.
 
-## What you get
-
-- **Speed.** Every level starts above 1000 fps; the slowest runs at 1135.
-- **Short loads.** A level loads in about a quarter of a second.
-- **The same game at any frame rate.** The scripts whose behaviour depended on the frame
-  rate are patched, and nothing else in the game's scripts is changed.
-- **Ray traced reflections.** Metal hardware ray tracing in place of the screen-space
-  reflections, and they show your own body.
-- **Five new settings**, stored next to your saves:
+Keep 1 GB free. If a Cruelty Squad already lives in the folder you install to, that one goes to
+the Trash.
 
 <p align="center">
-  <img src="assets/art/settings.png" width="100%" alt="Added to the game's settings screen: VSync, Show FPS, Ray Tracing and Render Thread checkboxes, and an FPS Cap slider from 60 to 1000 or off, used while VSync is off.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/divider.png"><img src="assets/art/loops/divider.webp" width="100%" alt=""></picture>
 </p>
 
-Details, known differences and what was not tested: [NOTES.md](NOTES.md).
+## What was done to it
 
-Spoiler note: `tools/make_script_patches.py`, `gamepatch/port/player_body.gd` and `test/`
-contain names and short lines of code from the game.
+The slowest level starts at 1135 fps and the fastest at 3138. Your display can't show this. Your
+eyes can't either. It's there anyway.
 
-<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+A level loads in about a quarter of a second, so consequences arrive sooner.
 
-## Numbers
+Parts of the game used to run faster when the frame rate did. Those have been operated on, and it
+now behaves the same at 60 and at 1000. The rest of its scripts still have all their original
+organs.
+
+Reflections are traced by the ray tracing hardware. You are in them. You turn out to have a body.
+
+The settings screen has grown five new things:
 
 <p align="center">
-  <img src="assets/art/chart.png" width="100%" alt="Frames per second at the start of each of the 19 levels. The plain recompile runs at 203 to 371 fps, Silicon Squad at 1135 to 3138, above 1000 fps in every level.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/settings.png"><img src="assets/art/loops/settings.webp" width="100%" alt="Added to the game's settings screen: VSync, Show FPS, Ray Tracing and Render Thread checkboxes, and an FPS Cap slider from 60 to 1000 or off, used while VSync is off."></picture>
+</p>
+
+What else is different, what was never tested and how it was all done is in [NOTES.md](NOTES.md).
+
+Don't read `tools/make_script_patches.py`, `gamepatch/port/player_body.gd` or anything in `test/`
+if you haven't finished the game. They have names and bits of its code in them.
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/divider.png"><img src="assets/art/loops/divider.webp" width="100%" alt=""></picture>
+</p>
+
+## Performance review
+
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/chart.png"><img src="assets/art/loops/chart.webp" width="100%" alt="Frames per second at the start of each of the 19 levels. The plain recompile runs at 203 to 371 fps, Silicon Squad at 1135 to 3138, above 1000 fps in every level."></picture>
 </p>
 
 | | Plain recompile | Silicon Squad |
@@ -81,19 +94,22 @@ contain names and short lines of code from the game.
 | Levels at 1000 fps or more | 0 of 19 | **19 of 19** |
 | Slowest level | 203 fps | **1135 fps** |
 | Fastest level | 371 fps | **3138 fps** |
-| With ray traced reflections: levels at 1000 fps or more | no ray tracing | **17 of 19** |
+| Levels at 1000 fps or more with ray tracing | has none | **17 of 19** |
 
-Every level's numbers, ray tracing, other resolutions, loading times and how they were
-measured: [NOTES.md](NOTES.md), the development notes, where the plain recompile is called
-version 1.
+The complete medical records are in [NOTES.md](NOTES.md): every level, other resolutions, loading
+times, how it was measured. The plain recompile goes by "version 1" in there.
 
-<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/divider.png"><img src="assets/art/loops/divider.webp" width="100%" alt=""></picture>
+</p>
 
-## Building it yourself
+## Growing your own
 
-Only if you want to; the installer above does all of this for you. Needs an Apple Silicon Mac, macOS 14 or later, Xcode, Python 3 and `pip install scons`.
+The installer does all of this for you. This part is for people who need to see the meat.
 
-1. Engine. Get the official `godot-3.5.2-stable.tar.xz` source from the Godot releases, then:
+You need an Apple Silicon Mac, macOS 14 or newer, Xcode, Python 3 and `pip install scons`.
+
+1. The engine. Get the official `godot-3.5.2-stable.tar.xz` source from the Godot releases, then:
 
    ```
    tar xf godot-3.5.2-stable.tar.xz && cd godot-3.5.2-stable
@@ -101,36 +117,39 @@ Only if you want to; the installer above does all of this for you. Needs an Appl
    scons platform=osx arch=arm64 target=release tools=no production=yes module_camera_enabled=no
    ```
 
-   The engine is `bin/godot.osx.opt.arm64`.
+   It comes out as `bin/godot.osx.opt.arm64`.
 
-2. Steam libraries. Download the GodotSteam GDNative plugin for Godot 3 (version 3.20 was
-   used) and take `libgodotsteam.dylib` and `libsteam_api.dylib` from its
-   `addons/godotsteam/osx/` folder.
+2. The Steam libraries. Download the GodotSteam GDNative plugin for Godot 3 (I used version 3.20)
+   and take `libgodotsteam.dylib` and `libsteam_api.dylib` out of its `addons/godotsteam/osx/`
+   folder.
 
-3. App (about 20 seconds; a window opens briefly):
+3. The game. About 20 seconds, and a window opens for a moment:
 
    ```
    ./rebuild.sh "<folder with crueltysquad.pck>" "<engine binary>" "<folder with the two dylibs>" "<output folder>"
    ```
 
-   `rebuild.sh` refuses a version of the game whose scripts differ from the one it was made
-   for. The app has no icon unless you put an `icon.icns` into `pkg/`.
+   It refuses a copy of the game whose scripts differ from the one it knows. The app has no face
+   unless you put an `icon.icns` into `pkg/`.
 
-The installer itself is built from the same engine and libraries:
+4. The installer, if you want one of those too:
 
-```
-installer/build.sh "<engine binary>" "<folder with the two dylibs>" "<output folder>"
-```
+   ```
+   installer/build.sh "<engine binary>" "<folder with the two dylibs>" "<output folder>"
+   ```
 
-<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/art/divider.png"><img src="assets/art/loops/divider.webp" width="100%" alt=""></picture>
+</p>
 
-## Status
+## Liability
 
-I've played it on an M5 Max (macOS 27.3) and it runs great. Beyond that the game and the
-installer are tested by scripts on that one Mac only, and Steam achievements and playtime
-were not tested. The engine patch is a change to Godot (MIT licensed); the game belongs to
-its developer. Not affiliated with either.
+I've played it on an M5 Max with macOS 27.3 and it runs great. That is the only Mac it has ever
+touched. Everything I didn't play was tested by scripts on the same machine. Steam achievements and
+playtime: no idea.
 
-The pictures on this page are rendered by `tools/readme_art.m`, a small ray tracer with its
-own crude models and textures, in the spirit of the game's look. Nothing in them is taken
-from the game.
+The engine patch is a change to Godot (MIT licensed). The game belongs to its developer, who has
+nothing to do with this and neither does Godot.
+
+The pictures are grown in `tools/readme_art.m` and in the installer, out of noise and bad geometry.
+Nothing in them was taken from the game.

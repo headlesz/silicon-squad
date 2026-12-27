@@ -48,3 +48,34 @@ func drawPages(into folder: URL, only: String?) {
         print(name)
     }
 }
+
+/// Two pages as seamless loops, frame by frame, for the README: --loops <folder> <frames> <seconds>
+@MainActor
+func filmLoops(into folder: URL, frames: Int, seconds: Double) {
+    guard let shaders = Bundle.main.url(forResource: "Shaders", withExtension: "metal"), let r = Renderer(shaders: shaders) else { print("no renderer"); return }
+    ss_loop = seconds
+    for (name, phase) in [("installer-feed", Model.Phase.feed), ("installer-build", .building(.convert, 0.72))] {
+        let model = Model(phase: phase, destination: URL(fileURLWithPath: "/Applications"), found: [])
+        let w = NSWindow(contentRect: CGRect(origin: .zero, size: Look.size), styleMask: [.borderless], backing: .buffered, defer: false) // never shown
+        for i in -2 * frames..<frames { // two rounds first, so that what eases into place is in step
+            autoreleasepool {
+                let turn = Double(i) / Double(frames), a = 2 * Double.pi * turn
+                let hover = name == "installer-feed" ? Float(pow(max(0, 0.5 - 0.5 * cos(a)), 1.4)) : 0 // the mouth opens for a folder, and closes again
+                let input = SSInput(time: (20 + turn) * seconds, dt: seconds / Double(frames), mode: model.mode, modeTime: 5, progress: Float(model.overall),
+                                    mouseX: Float(-0.1 + 0.55 * cos(a)), mouseY: Float(-0.05 + 0.3 * sin(a)), hover: hover, w: 640, h: 432, calm: false)
+                guard let picture = r.still(input, zoom: 2)?.0, i >= 0 else { return }
+                let host = NSHostingView(rootView: Root(model: model) { Image(decorative: picture, scale: 4.0 / 3).interpolation(.none) })
+                host.frame = CGRect(origin: .zero, size: Look.size)
+                w.contentView = host
+                host.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1280, pixelsHigh: 864, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
+                rep.size = Look.size
+                host.cacheDisplay(in: host.bounds, to: rep)
+                let to = folder.appendingPathComponent(String(format: "%@/%03d", name, i))
+                try? FileManager.default.createDirectory(at: to, withIntermediateDirectories: true)
+                try? rep.representation(using: .png, properties: [:])?.write(to: to.appendingPathComponent(name + ".png"))
+            }
+        }
+    }
+}

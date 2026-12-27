@@ -47,4 +47,5 @@ void ss_init(void);
 const uint32_t *ss_texels(int *count);
 const float *ss_stencils(int *count);
 void ss_frame(const SSInput *in, SSOut *out);
+extern double ss_loop; // seconds of a loop being filmed, 0 when live
 CGImageRef ss_image(const char *texture, int zoom, float brightness) CF_RETURNS_RETAINED;

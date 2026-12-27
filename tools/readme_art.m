@@ -4,6 +4,7 @@
 //         -framework ImageIO tools/readme_art.m -o /tmp/readme_art && /tmp/readme_art assets/art
 //
 // A second argument draws one picture only: banner, tiles, chart, settings, divider or textures.
+// tools/make_loops.sh makes the moving versions.
 //
 // A small ray tracer with crude models, low resolution textures made up from noise and few
 // colours. Models and textures are all generated here; nothing is taken from the game.
@@ -45,6 +46,14 @@ static F rotx(F f, float a) { a *= M_PI / 180; float c = cosf(a), s = sinf(a); V
 static F roty(F f, float a) { a *= M_PI / 180; float c = cosf(a), s = sinf(a); V z = add(mul(f.z, c), mul(f.x, s)), x = sub(mul(f.x, c), mul(f.z, s)); f.x = x; f.z = z; return f; }
 static F rotz(F f, float a) { a *= M_PI / 180; float c = cosf(a), s = sinf(a); V x = add(mul(f.x, c), mul(f.y, s)), y = sub(mul(f.y, c), mul(f.x, s)); f.x = x; f.y = y; return f; }
 static F scl(F f, float a, float b, float c) { f.x = mul(f.x, a); f.y = mul(f.y, b); f.z = mul(f.z, c); return f; }
+
+// ------------------------------------------------------------------ loops
+
+// In a loop everything moves in whole cycles of it, so that the last frame leads back to the first.
+static bool ANIM;
+static float PH; // where in the loop, 0..1
+static float osc(float cycles, float off, float amp) { return ANIM ? amp * sinf(2 * (float)M_PI * (cycles * PH + off)) : 0; }
+static float glance(float off, float amp) { return ANIM ? amp * tanhf(3 * sinf(2 * (float)M_PI * (PH + off))) : 0; } // looks one way, then the other
 
 // ------------------------------------------------------------------ noise
 
@@ -122,11 +131,14 @@ static Img *tex(int w, int h, Paint f, float relief, int n, float dither) {
 		}
 	}
 	free(H);
-	// k-means palette
+	// k-means palette; in a loop the first one is kept, or the colours would flicker
+	static struct { Paint f; V pal[40]; } kept[8]; static int nKept;
+	int have = -1;
+	for (int i = 0; ANIM && i < nKept; i++) if (kept[i].f == f) have = i;
 	V *pal = malloc(sizeof(V) * n), *acc = malloc(sizeof(V) * n);
 	int *cnt = malloc(sizeof(int) * n);
-	for (int i = 0; i < n; i++) pal[i] = t->px[(int)(h2(i, 5, 99) * w * h)];
-	for (int it = 0; it < 14; it++) {
+	for (int i = 0; i < n; i++) pal[i] = have >= 0 ? kept[have].pal[i] : t->px[(int)(h2(i, 5, 99) * w * h)];
+	for (int it = 0; it < 14 && have < 0; it++) {
 		for (int i = 0; i < n; i++) { acc[i] = v3(0, 0, 0); cnt[i] = 0; }
 		for (int k = 0; k < w * h; k++) {
 			int b = 0; float bd = 1e9;
@@ -135,6 +147,7 @@ static Img *tex(int w, int h, Paint f, float relief, int n, float dither) {
 		}
 		for (int i = 0; i < n; i++) if (cnt[i]) pal[i] = mul(acc[i], 1.f / cnt[i]);
 	}
+	if (ANIM && have < 0 && nKept < 8 && n <= 40) { kept[nKept].f = f; for (int i = 0; i < n; i++) kept[nKept].pal[i] = pal[i]; nKept++; }
 	for (int y = 0; y < h; y++) {
 		for (int x = 0; x < w; x++) {
 			float o = bay(x, y) * dither;
@@ -218,7 +231,7 @@ static V p_micro(float u, float v, float *h) { // ribbed things under a microsco
 	float wx = fbm(u * 3, v * 3, 71, 3, 3) * 2.2f, wy = fbm(u * 3, v * 3, 75, 3, 3) * 2.2f;
 	float a = (u * 2 + v * 4 + wx) * 1.0f, r = fabsf(sinf(a * (float)M_PI));
 	float along = (u * 26 - v * 9 + wy * 6);
-	float rib = 0.5f + 0.5f * sinf(along * (float)M_PI);
+	float rib = 0.5f + 0.5f * sinf(along * (float)M_PI + (ANIM ? 4 * (float)M_PI * PH : 0));
 	float body = smooth(0.35f, 0.95f, r), n = fbm(u * 9, v * 9, 77, 4, 9);
 	*h = body * (0.8f + 0.8f * rib) + 0.4f * n;
 	V c = GRAD(body * (0.35f + 0.55f * rib) + 0.25f * (n - 0.4f), 0x1a0a20, 0x4a2430, 0x7a3a5a, 0xb85a9a, 0xe8b0f0);
@@ -247,7 +260,56 @@ static V p_eye(float u, float v, float *h) { // v = 0 at the front of the ball
 	return lerpv(c, hex(0xc01020), 0.9f * smooth(0.10f, 0.02f, ve) * smooth(0.22f, 0.4f, v));
 }
 static float ell(float x, float y, float cx, float cy, float rx, float ry) { return hypotf((x - cx) / rx, (y - cy) / ry); }
+static struct { float open, lookx, looky, blink, brow, chew; } FACE = { 0, 0, 0, 0, 0, 0 };
+
+static V p_face_live(float u, float v, float *h) {
+	float x = u * 2 - 1, y = v * 2 - 1, op = FACE.open;
+	float n = fbm(u * 8, v * 8, 111, 4, 0);
+	float d = ell(x, y, 0, -0.02f + 0.06f * op, 0.74f - 0.03f * op, 0.90f + 0.05f * op);
+	float H = d < 1 ? sqrtf(1 - d * d) * 2.6f : 0;
+	for (int s = -1; s <= 1; s += 2) {
+		float e = ell(x, y, s * 0.31f, -0.26f, 0.21f, 0.16f);
+		H -= 1.5f * smooth(1.25f, 0.55f, e);
+		H += 0.9f * smooth(0.62f, 0.2f, e);
+		H += (0.5f + 0.3f * FACE.chew * (s > 0)) * smooth(1, 0.3f, ell(x, y, s * 0.45f, 0.16f, 0.2f, 0.16f));
+		H += 0.55f * smooth(1, 0.2f, ell(x + s * 0.02f, y - FACE.brow * s * (x - s * 0.31f) * 0.9f, s * 0.31f, -0.47f + 0.05f * fabsf(FACE.brow), 0.24f, 0.07f));
+	}
+	H += 1.5f * smooth(1.0f, 0.1f, ell(x, y, 0, 0.02f, 0.15f, 0.25f));
+	float half = 0.12f + 0.24f * op, mid = 0.43f + 0.13f * op, wide = 0.50f - 0.06f * op;
+	float my = y - mid + 0.34f * x * x * (1 - 0.7f * op) * (FACE.brow > 0.5f ? -0.8f : 1);
+	float m = fmaxf(fabsf(x) / wide, fabsf(my) / half);
+	if (op > 0.05f) m = mixf(m, powf(powf(fabsf(x) / wide, 4) + powf(fabsf(my) / half, 4), 0.25f), smooth(0.05f, 0.4f, op));
+	V c = GRAD(0.15f + 0.25f * n + 0.28f * fmaxf(0, H), 0x021206, 0x0e4a1c, 0x2aa03a, 0x9cf050, 0xf4ffb0);
+	if (d >= 1) { c = mul(hex(0x0a2a3a), 0.5f + n); H = 0; }
+	else if (m < 1) {
+		float tx = x * 9, fx = tx - floorf(tx), tooth = 0.115f, gap = half - tooth;
+		c = mul(hex(0xf0ecc0), 0.75f + 0.4f * n);
+		H = 1.2f + 0.5f * sinf(fx * (float)M_PI);
+		if (fx < 0.13f || (op < 0.04f && fabsf(my) < 0.014f)) c = hex(0x140604);
+		if (gap > 0.012f && fabsf(my) < gap) { // the throat
+			float t = 1 - fabsf(my) / gap;
+			c = lerpv(hex(0x8a1020), hex(0x080002), smooth(0, 0.7f, t));
+			if (my > 0 && ell(x, my, 0, gap * 0.95f, 0.24f, gap * 0.75f) < 1) c = mul(hex(0xd84060), 0.7f + 0.5f * n);
+			H = 0.4f;
+		}
+		if (m > 0.93f) c = hex(0x7a1018);
+	}
+	for (int s = -1; s <= 1; s += 2) {
+		float ey = -0.26f, lid = (1 - FACE.blink) * 0.105f;
+		float e = ell(x, y, s * 0.31f, ey, 0.125f, 0.105f);
+		float slant = FACE.brow * s * (x - s * 0.31f) * 0.55f;
+		if (e < 1 && fabsf(y - ey) < lid && y - ey > -lid + (FACE.brow != 0 ? 0.035f + slant : 0)) {
+			c = hex(0xfff8d8);
+			if (ell(x, y, s * 0.31f + 0.062f * FACE.lookx, ey - 0.05f * FACE.looky, 0.045f, 0.045f) < 1) c = hex(0xc00000);
+			if (ell(x, y, s * 0.31f + 0.062f * FACE.lookx, ey - 0.05f * FACE.looky, 0.018f, 0.018f) < 1) c = hex(0x100000);
+		}
+	}
+	*h = H * 2.2f;
+	return c;
+}
+
 static V p_face(float u, float v, float *h) { // what looks out of the monitor
+	if (ANIM) return p_face_live(u, v, h);
 	float x = u * 2 - 1, y = v * 2 - 1;
 	float n = fbm(u * 8, v * 8, 111, 4, 0);
 	float d = ell(x, y, 0, 0.0f, 0.74f, 0.93f);
@@ -328,7 +390,7 @@ static V p_rust(float u, float v, float *h) {
 	return lerpv(c, GRAD(n, 0x083a4a, 0x28a0a0, 0xa0f0d0), smooth(0.48f, 0.56f, m));
 }
 
-static Img *T_cobble, *T_blocks, *T_flesh, *T_die, *T_wall, *T_micro, *T_sky, *T_wood, *T_eye, *T_face, *T_suit, *T_cloth, *T_metal, *T_plastic, *T_chrome, *T_slime, *T_marble, *T_rust;
+static Img *T_cobble, *T_blocks, *T_flesh, *T_die, *T_wall, *T_micro, *T_sky, *T_wood, *T_eye, *T_face, *T_suit, *T_cloth, *T_metal, *T_plastic, *T_chrome, *T_slime, *T_marble, *T_rust, *T_micro0;
 
 static void textures(void) {
 	T_cobble = tex(128, 128, p_cobble, 1.5f, 20, 0.10f);
@@ -527,6 +589,7 @@ static void word(F f, NSString *face, NSString *s, float track, float depth, flo
 		float half = 0.35f;
 		g = at(roty(rotz(at(g, half, 0.5f, 0), jig * (h2(i, 1, seed) - 0.5f)), 2.2f * jig * (h2(i, 2, seed) - 0.5f)), -half, -0.5f, 0);
 		g = at(g, 0, jig * 0.006f * (h2(i, 3, seed) - 0.5f), 0);
+		if (ANIM) g = at(roty(rotz(at(g, half, 0.5f + osc(1, -0.09f * i, 0.035f), 0), osc(1, 0.11f * i, 2.6f)), osc(1, 0.13f * i + 0.2f, 6)), -half, -0.5f, 0);
 		x += letter(g, face, [s characterAtIndex:i], depth, bevel, mface, mside, x * texscale, texscale) + track;
 	}
 }
@@ -722,11 +785,12 @@ static Squad squad_mats(void) {
 	return s;
 }
 // A man in a suit with a chip for a head, about 1.9 high. swing: how far the limbs are out.
+static float EYEYAW, EYEPITCH, TILT; // where the eye looks and how the head is held, in a loop
 static void agent(F f, Squad s, float swing, float headyaw, int eyes) {
 	for (int k = -1; k <= 1; k += 2) {
 		F leg = rotx(at(f, k * 0.13f, 0.88f, 0), k * swing);
 		taper(at(leg, 0, -0.46f, 0), 0.46f, 0.075f, 0.085f, 0.105f, 0.11f, s.cloth, 1.4f, -1);
-		F shin = rotx(at(leg, 0, -0.46f, 0), k * swing > 0 ? -8 : 28);
+		F shin = rotx(at(leg, 0, -0.46f, 0), ANIM ? (k * swing > 0 ? -0.3f : -1.1f) * k * swing : (k * swing > 0 ? -8 : 28));
 		taper(at(shin, 0, -0.42f, 0), 0.42f, 0.06f, 0.07f, 0.075f, 0.085f, s.cloth, 1.4f, -1);
 		taper(at(shin, 0, -0.48f, 0.06f), 0.08f, 0.065f, 0.16f, 0.05f, 0.09f, s.shoe, 1, -1);
 		F arm = rotz(rotx(at(f, k * 0.30f, 1.40f, 0), -k * swing * 1.1f), k * 9);
@@ -737,7 +801,7 @@ static void agent(F f, Squad s, float swing, float headyaw, int eyes) {
 	}
 	taper(at(f, 0, 0.84f, 0), 0.62f, 0.185f, 0.12f, 0.275f, 0.14f, s.cloth, 1.4f, s.suit);
 	taper(at(f, 0, 1.45f, 0), 0.12f, 0.06f, 0.06f, 0.055f, 0.055f, s.skin, 2, -1);
-	F h = roty(at(f, 0, 1.80f, 0.02f), headyaw);
+	F h = rotz(roty(at(f, 0, 1.80f, 0.02f), headyaw), TILT);
 	box(h, 0.25f, 0.27f, 0.055f, s.chip, 1);
 	V a = fp(h, -0.16f, 0.17f, 0.057f), b = fp(h, 0.16f, 0.17f, 0.057f), c = fp(h, 0.16f, -0.17f, 0.057f), d = fp(h, -0.16f, -0.17f, 0.057f);
 	quad(a, b, c, d, 0, 0, 1, 1, s.die);
@@ -747,7 +811,7 @@ static void agent(F f, Squad s, float swing, float headyaw, int eyes) {
 			box(p, 0.042f, 0.014f, 0.022f, s.pin, 2);
 			box(at(p, k * 0.036f, 0, -0.05f), 0.010f, 0.014f, 0.05f, s.pin, 2);
 		}
-	if (eyes == 1) ball(roty(at(h, 0, 0.02f, 0.075f), -headyaw * 0.6f), 0.115f, 14, 12, s.eye, 1, 1);
+	if (eyes == 1) ball(rotx(roty(at(h, 0, 0.02f, 0.075f), -headyaw * 0.6f + EYEYAW), EYEPITCH), 0.115f, 14, 12, s.eye, 1, 1);
 	else for (int k = -1; k <= 1; k += 2) ball(roty(at(h, k * 0.095f, 0.05f, 0.065f), k * 8 - headyaw * 0.4f), 0.07f, 12, 10, s.eye, 1, 1);
 }
 // An old monitor with somebody in it.
@@ -785,14 +849,18 @@ static void banner(NSString *dir) {
 	// the squad
 	Squad s = squad_mats();
 	F q = scl(r, 0.92f, 0.92f, 0.92f);
-	agent(roty(at(q, 0.22f, 0.0f, 0.70f), -8), s, 26, 6, 1);
-	agent(roty(at(q, 1.42f, 0.0f, 1.10f), -18), s, -24, 10, 1);
-	agent(roty(at(q, 2.66f, 0.0f, 0.75f), -28), s, 22, 12, 1);
+	static const float ax[3] = { 0.22f, 1.42f, 2.66f }, az[3] = { 0.70f, 1.10f, 0.75f }, ay[3] = { -8, -18, -28 }, as[3] = { 26, -24, 22 }, ah[3] = { 6, 10, 12 };
+	for (int i = 0; i < 3; i++) { // in a loop they march on the spot
+		EYEYAW = glance(0.13f + 0.3f * i, 24); EYEPITCH = osc(1, 0.4f * i, 9); TILT = osc(1, 0.27f * i, 5);
+		float step = ANIM ? sinf(2 * (float)M_PI * (2 * PH + 0.21f * i)) : 1;
+		agent(roty(at(q, ax[i], ANIM ? 0.03f * fabsf(step) : 0, az[i]), ay[i]), s, as[i] * step, ah[i] + osc(1, 0.5f + 0.23f * i, 7), 1);
+	}
+	EYEYAW = EYEPITCH = TILT = 0;
 	// the machine
 	int shell = mat(T_plastic, v3(1.0f, 0.95f, 0.85f), 0, 0.03f, 0.2f, false), scr = mat(T_face, v3(1.25f, 1.25f, 1.25f), 0.9f, 0.05f, 0.3f, false), dk = mat(T_metal, v3(0.8f, 0.1f, 0.1f), 0.4f, 0, 0, false);
 	int crate = mat(T_wood, v3(1.2f, 1.2f, 1.2f), 0, 0, 0, false);
 	box(roty(at(r, -1.80f, 0.20f, 0.65f), 22), 0.62f, 0.20f, 0.5f, crate, 0.8f);
-	monitor(roty(at(r, -1.80f, 0.40f, 0.65f), 24), shell, scr, dk);
+	monitor(rotz(roty(at(r, -1.80f, 0.40f, 0.65f), 24), osc(1, 0, 1.4f)), shell, scr, dk);
 	light(v3(-3.0f, 3.6f, 5.0f), v3(1.7f, 1.55f, 1.2f), 13, true);
 	light(v3(3.8f, 1.2f, 3.0f), v3(2.4f, 0.15f, 1.5f), 11, true);
 	light(v3(-4.2f, 1.0f, -1.5f), v3(0.1f, 1.0f, 1.3f), 5, false);
@@ -817,12 +885,12 @@ static void room(Img *im, int x, int w, int h, NSString *big, float sx, float ya
 	quad(v3(-9, 4, -1.9f), v3(9, 4, -1.9f), v3(9, 0, -1.9f), v3(-9, 0, -1.9f), 0.2f, 0, 9.2f, 2, mw);
 	SKY = what; // for the ball to show
 	int a = mat(face, what ? v3(2.0f, 1.7f, 0.25f) : v3(1.8f, 1.8f, 1.8f), 0.28f, 0.08f, 1.2f, false), b = mat(side, v3(0.8f, 0.8f, 0.8f), 0.08f, 0, 0.4f, false);
-	word(roty(scl(at(r, what ? -0.50f : 0, 0.46f, 0.1f), sx, 1.18f, 0.8f), yaw), @"Rockwell-Bold", big, 0.04f, 0.5f, 0.07f, a, b, 8, 3 + x, 0.45f);
+	word(roty(scl(at(r, what ? -0.50f : 0, 0.46f, 0.1f), sx, 1.18f, 0.8f), yaw + osc(1, 0.003f * x, 6)), @"Rockwell-Bold", big, 0.04f, 0.5f, 0.07f, a, b, 8, 3 + x, 0.45f);
 	if (what) {
 		int c = mat(T_chrome, v3(1, 1, 1), 0, 0.92f, 1.2f, true);
 		ball(at(r, 0.60f, 0.84f, 0.45f), 0.50f, 48, 32, c, 1, 1);
 		Squad s = squad_mats();
-		agent(roty(scl(at(r, 1.22f, -0.10f, 2.05f), 0.85f, 0.85f, 0.85f), 206), s, 24, 0, 1); // only the ball sees this one
+		agent(roty(scl(at(r, 1.22f, -0.10f, 2.05f), 0.85f, 0.85f, 0.85f), 206), s, ANIM ? osc(2, 0, 30) : 24, 0, 1); // only the ball sees this one
 	}
 	light(v3(-2.0f, 2.8f, 3.2f), lamp, 12, true);
 	light(v3(2.6f, 0.5f, 2.0f), v3(1.1f, 0.15f, 0.8f), 6, true);
@@ -862,6 +930,7 @@ static void chart(NSString *dir) {
 	int W = 640, X0 = 66, X1 = 574, Y0 = 92, R = 16, H = Y0 + 19 * R + 40;
 	Img *im = img_new(W, H, v3(0, 0, 0));
 	tile(im, T_micro, 0, 0, W, H, 2, v3(0.75f, 0.75f, 0.75f));
+	if (ANIM) tile(im, T_micro0, 14, 14, W - 28, H - 28, 2, v3(0.75f, 0.75f, 0.75f));
 	fill(im, 14, 14, W - 28, H - 28, v3(0.04f, 0.024f, 0.03f), 0.93f);
 	border(im, 14, 14, W - 28, H - 28, v3(0.12f, 0.08f, 0.05f), v3(0.55f, 0.45f, 0.25f), 1);
 	border(im, 0, 0, W, H, v3(0.55f, 0.45f, 0.25f), v3(0.12f, 0.08f, 0.05f), 2);
@@ -896,12 +965,16 @@ static void settings(NSString *dir) {
 	int W = 640, H = 196;
 	Img *im = img_new(W, H, v3(0, 0, 0));
 	tile(im, T_micro, 0, 0, W, H, 2, v3(0.95f, 0.95f, 0.95f));
+	if (ANIM) tile(im, T_micro0, 14, 14, 456, H - 28, 2, v3(0.95f, 0.95f, 0.95f));
+	int cap = ANIM ? 300 + 10 * (int)roundf(17 * (1 - cosf(2 * (float)M_PI * PH))) : 300;
+	EYEYAW = glance(0.1f, 20); EYEPITCH = osc(1, 0.3f, 8); TILT = osc(1, 0.6f, 5);
 	// somebody to press the buttons
 	reset();
 	FOGD = 9; AMB = v3(0.2f, 0.2f, 0.22f);
 	CAM = look(v3(0.0f, 1.55f, 1.75f), v3(0.02f, 1.55f, 0), 3); FOV = 42;
 	Squad s = squad_mats();
-	agent(roty(frame0(), -24), s, 10, 4, 1);
+	agent(roty(frame0(), -24), s, 10, 4 + osc(1, 0.1f, 9), 1);
+	EYEYAW = EYEPITCH = TILT = 0;
 	quad(v3(-6, 5, -1.6f), v3(6, 5, -1.6f), v3(6, -1, -1.6f), v3(-6, -1, -1.6f), 0, 0, 8, 4, mat(T_blocks, v3(0.8f, 0.8f, 0.8f), 0, 0, 0, false));
 	light(v3(-1.5f, 2.6f, 2.0f), v3(1.7f, 1.5f, 1.2f), 7, true);
 	light(v3(1.6f, 1.0f, 1.2f), v3(1.3f, 0.1f, 0.7f), 4, true);
@@ -915,9 +988,9 @@ static void settings(NSString *dir) {
 	check(im, 28, 80, true, @"Show FPS");
 	check(im, 28, 110, true, @"Ray Tracing");
 	check(im, 28, 140, true, @"Render Thread");
-	text(im, SCRAWL, 20, @"FPS Cap: 300", 244, 64, hex(RED), 0, v3(0, 0, 0), 1);
+	text(im, SCRAWL, 20, [NSString stringWithFormat:@"FPS Cap: %d", cap], 244, 64, hex(RED), 0, v3(0, 0, 0), 1);
 	fill(im, 244, 80, 208, 6, v3(0.10f, 0.10f, 0.13f), 1);
-	int kx = 244 + (int)(208 * (300 - 60) / 950.f);
+	int kx = 244 + (int)(208 * (cap - 60) / 950.f);
 	for (int j = -8; j <= 9; j++) for (int i = -4; i <= 4; i++) if (abs(i) <= 4 - (j > 4 ? j - 4 : 0)) *P(im, kx + i, 83 + j) = v3(0.75f, 0.75f, 0.78f);
 	text(im, SCRAWL, 14, @"60", 244, 108, hex(0xa8a888), 0, v3(0, 0, 0), 0);
 	text(im, SCRAWL, 14, @"Off", 452, 108, hex(0xa8a888), 2, v3(0, 0, 0), 0);
@@ -935,8 +1008,8 @@ static void divider(NSString *dir) {
 	int skin = mat(T_flesh, v3(0.9f, 0.7f, 0.7f), 0, 0.05f, 0.7f, true), eye = mat(T_eye, v3(1.2f, 1.2f, 1.2f), 0.1f, 0.05f, 1, true), pin = mat(T_metal, v3(1.2f, 1.1f, 0.8f), 0, 0.2f, 0.8f, false);
 	for (int i = 0; i < 25; i++) {
 		F f = at(frame0(), (i - 12) * 0.92f, 0, 0);
-		if (i % 4 == 2) ball(rotx(roty(f, 70 * (h2(i, 1, 9) - 0.5f)), 40 * (h2(i, 2, 9) - 0.5f)), 0.46f, 18, 14, eye, 1, 1);
-		else ball(rotz(scl(f, 1.12f, 0.80f + 0.2f * h2(i, 3, 9), 0.8f), 30 * (h2(i, 4, 9) - 0.5f)), 0.46f, 9, 7, skin, 2, 1);
+		if (i % 4 == 2) ball(rotx(roty(f, 70 * (h2(i, 1, 9) - 0.5f) * (ANIM ? 0.2f : 1) + glance(h2(i, 5, 9), 30)), 40 * (h2(i, 2, 9) - 0.5f) + osc(1, h2(i, 6, 9), 12)), 0.46f, 18, 14, eye, 1, 1);
+		else ball(rotz(scl(f, 1.12f, 0.80f + 0.2f * h2(i, 3, 9) + osc(1, -0.08f * i, 0.09f), 0.8f), 30 * (h2(i, 4, 9) - 0.5f)), 0.46f, 9, 7, skin, 2, 1);
 	}
 	for (int i = 0; i < 48; i++) box(at(frame0(), (i - 23.5f) * 0.46f, 0, -0.4f), 0.05f, 0.50f, 0.05f, pin, 2);
 	light(v3(-6, 9, 12), v3(2.2f, 1.9f, 1.6f), 40, true);
@@ -951,6 +1024,10 @@ static void button(NSString *dir) {
 	Img *im = img_new(W, H, v3(0, 0, 0));
 	tile(im, T_rust, 0, 0, W, H, 1, v3(1.05f, 1.05f, 1.05f));
 	fill(im, 0, 0, W, H, v3(0, 0, 0), 0.16f);
+	for (int y = 0; ANIM && y < H; y++) for (int x = 0; x < W; x++) { // a glint runs across
+		float d = (x + 0.7f * y - (PH * 1.7f - 0.25f) * (W + 0.7f * H)) / 20, k = 0.6f * expf(-d * d);
+		*P(im, x, y) = lerpv(*P(im, x, y), v3(1, 0.96f, 0.80f), k);
+	}
 	border(im, 0, 0, W, H, v3(1.0f, 0.90f, 0.72f), v3(0.10f, 0.04f, 0.02f), 3);
 	for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) text(im, SCRAWL, 25, @"Download for Mac", W / 2 + dx, 37 + dy, v3(0, 0, 0), 1, v3(0, 0, 0), 2);
 	text(im, SCRAWL, 25, @"Download for Mac", W / 2, 37, v3(1, 1, 1), 1, v3(0, 0, 0), 0);
@@ -970,12 +1047,27 @@ int main(int argc, char **argv) {
 			save(s, dir, @"textures.png", 2, 256);
 			return 0;
 		}
-		if (!only.length || [only isEqual:@"banner"]) banner(dir);
-		if (!only.length || [only isEqual:@"tiles"]) stats(dir);
-		if (!only.length || [only isEqual:@"chart"]) chart(dir);
-		if (!only.length || [only isEqual:@"settings"]) settings(dir);
-		if (!only.length || [only isEqual:@"divider"]) divider(dir);
-		if (!only.length || [only isEqual:@"download"]) button(dir);
+		int frames = argc > 3 ? atoi(argv[3]) : 1; // more than one: a loop, frame by frame, into numbered folders
+		ANIM = frames > 1; T_micro0 = T_micro;
+		if (ANIM) { FACE.open = 0.6f; tex(80, 72, p_face, 0.55f, 24, 0.12f); } // all the colours the face will need
+		for (int i = 0; i < frames; i++) {
+			PH = i / (float)frames;
+			NSString *dir_ = ANIM ? [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"%03d", i]] : dir;
+			if (ANIM) {
+				[[NSFileManager defaultManager] createDirectoryAtPath:dir_ withIntermediateDirectories:YES attributes:nil error:nil];
+				FACE.open = PH < 0.6f ? 0.6f * powf(fabsf(sinf(PH / 0.15f * (float)M_PI)), 1.3f) : 0; // says something, then grins
+				FACE.lookx = glance(0.05f, 0.9f); FACE.looky = osc(1, 0.3f, 0.5f);
+				FACE.blink = fmaxf(0, 1 - fabsf(PH - 0.8f) / 0.045f);
+				if ([only isEqual:@"banner"]) T_face = tex(80, 72, p_face, 0.55f, 24, 0.12f);
+				if ([only isEqual:@"chart"] || [only isEqual:@"settings"]) T_micro = tex(256, 256, p_micro, 1.2f, 22, 0.10f);
+			}
+			if (!only.length || [only isEqual:@"banner"]) banner(dir_);
+			if (!only.length || [only isEqual:@"tiles"]) stats(dir_);
+			if (!only.length || [only isEqual:@"chart"]) chart(dir_);
+			if (!only.length || [only isEqual:@"settings"]) settings(dir_);
+			if (!only.length || [only isEqual:@"divider"]) divider(dir_);
+			if (!only.length || [only isEqual:@"download"]) button(dir_);
+		}
 	}
 	return 0;
 }

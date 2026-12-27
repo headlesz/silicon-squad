@@ -36,6 +36,11 @@ if arguments.count >= 3, arguments[1] == "--pictures" {
     exit(0)
 }
 
+if arguments.count >= 5, arguments[1] == "--loops" {
+    MainActor.assumeIsolated { filmLoops(into: URL(fileURLWithPath: arguments[2]), frames: Int(arguments[3])!, seconds: Double(arguments[4])!) }
+    exit(0)
+}
+
 // The real thing from start to finish, in a window that can't be seen: see Rehearsal.swift
 let rehearsal = arguments.count >= 4 && arguments[1] == "--rehearse"
 
