@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/banner.png" width="100%" alt="Silicon Squad. Cruelty Squad for Mac: native on Apple Silicon, version 2.1, 1000+ fps.">
+  <img src="assets/readme/banner.png" width="100%" alt="Silicon Squad: Cruelty Squad for Mac. Native on Apple Silicon, unofficial, version 2.1. Three men in suits with microchips for heads stand next to an old monitor with a grinning face in it.">
 </p>
 
 # Silicon Squad
@@ -95,5 +95,6 @@ I've played it on an M5 Max (macOS 27.3) and it runs great. Beyond that it is te
 scripts on that one Mac only, and Steam achievements and playtime were not tested. The engine patch is a change to Godot
 (MIT licensed); the game belongs to its developer. Not affiliated with either.
 
-The pictures on this page are drawn by `tools/make_readme_art.py` in the spirit of the
-game's look. Nothing in them is taken from the game.
+The pictures on this page are rendered by `tools/readme_art.m`, a small ray tracer with its
+own crude models and textures, in the spirit of the game's look. Nothing in them is taken
+from the game.
