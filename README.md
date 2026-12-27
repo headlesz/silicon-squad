@@ -6,9 +6,15 @@
 
 **Cruelty Squad as a native Apple Silicon app. Unofficial, version 2.1.**
 
-Build scripts and patches that turn your own Windows copy of Cruelty Squad into a native
-arm64 macOS app. No game files are in this repository: you need the game (the folder with
-`crueltysquad.pck`, for example from Steam's Windows depot).
+An installer that turns your own Windows copy of Cruelty Squad into a native Mac app, in
+about 15 seconds on an M5 Max. No game files come with it or are in this repository: you
+need to own the game.
+
+<p align="center">
+  <a href="https://github.com/headlesz/silicon-squad/releases/latest/download/Silicon-Squad-Installer.dmg"><img src="assets/art/download.png" width="300" alt="Download for Mac"></a>
+</p>
+
+<p align="center">Apple Silicon, macOS 14 or later. Signed, and notarized by Apple.</p>
 
 <p align="center">
   <img src="assets/art/tiles.png" width="100%" alt="19 of 19 levels start above 1000 fps. 6.5 times the speed of a plain recompile. 1135 fps in the slowest level. Hardware ray traced reflections.">
@@ -17,6 +23,29 @@ arm64 macOS app. No game files are in this repository: you need the game (the fo
 Measured on an M5 Max at 1280×720 with vsync off, at the view each level starts with.
 The plain recompile is the Windows game built natively for the Mac on the same engine,
 before any of the frame rate work in this repository.
+
+<p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
+
+## Installing
+
+1. [Download the installer](https://github.com/headlesz/silicon-squad/releases/latest/download/Silicon-Squad-Installer.dmg) and open it.
+2. Drop your Cruelty Squad folder on the monitor. That is the Windows version's folder, the one
+   with `crueltysquad.exe` and `crueltysquad.pck` in it. If the game is installed in Steam
+   (or in Steam inside CrossOver) on the same Mac, the installer usually finds it by itself.
+3. Press Install, then Play.
+
+<p align="center">
+  <img src="assets/art/installer-feed.png" width="49%" alt="The installer: a low-poly scene with a grinning face in an old monitor, its mouth wide open, and a panel that says Feed me your game.">
+  <img src="assets/art/installer-build.png" width="49%" alt="The installer at work: small men with microchips for heads march around the monitor while the panel shows Building, 62 percent.">
+</p>
+
+- **The folder** is on any PC that has the game: in Steam, right-click it, then Manage, then
+  Browse local files. Copy that folder to your Mac.
+- **Your save is safe.** The installer can't write to it, and checks before and after that
+  nothing in it changed. Saves have the same format as on Windows and are in
+  `~/Library/Application Support/Godot/app_userdata/Cruelty Squad/`.
+- **It needs 1 GB of free space** and nothing else: no Xcode, no Terminal. A Cruelty Squad that
+  is already in the folder you install to goes to the Trash.
 
 <p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
 
@@ -60,9 +89,9 @@ version 1.
 
 <p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
 
-## Building
+## Building it yourself
 
-Needs an Apple Silicon Mac, macOS 14 or later, Xcode, Python 3 and `pip install scons`.
+Only if you want to; the installer above does all of this for you. Needs an Apple Silicon Mac, macOS 14 or later, Xcode, Python 3 and `pip install scons`.
 
 1. Engine. Get the official `godot-3.5.2-stable.tar.xz` source from the Godot releases, then:
 
@@ -87,16 +116,20 @@ Needs an Apple Silicon Mac, macOS 14 or later, Xcode, Python 3 and `pip install 
    `rebuild.sh` refuses a version of the game whose scripts differ from the one it was made
    for. The app has no icon unless you put an `icon.icns` into `pkg/`.
 
-Saves and settings are in `~/Library/Application Support/Godot/app_userdata/Cruelty Squad/`,
-in the same formats as the Windows version.
+The installer itself is built from the same engine and libraries:
+
+```
+installer/build.sh "<engine binary>" "<folder with the two dylibs>" "<output folder>"
+```
 
 <p align="center"><img src="assets/art/divider.png" width="100%" alt=""></p>
 
 ## Status
 
-I've played it on an M5 Max (macOS 27.3) and it runs great. Beyond that it is tested by
-scripts on that one Mac only, and Steam achievements and playtime were not tested. The engine patch is a change to Godot
-(MIT licensed); the game belongs to its developer. Not affiliated with either.
+I've played it on an M5 Max (macOS 27.3) and it runs great. Beyond that the game and the
+installer are tested by scripts on that one Mac only, and Steam achievements and playtime
+were not tested. The engine patch is a change to Godot (MIT licensed); the game belongs to
+its developer. Not affiliated with either.
 
 The pictures on this page are rendered by `tools/readme_art.m`, a small ray tracer with its
 own crude models and textures, in the spirit of the game's look. Nothing in them is taken

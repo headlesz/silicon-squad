@@ -1,0 +1,186 @@
+{
+ "gamePack": {
+  "sha256": "3362b4eb6ef7ce767a0a2572d29f526e8816f9d5bf1b80648e252109a2a43d5b",
+  "size": 535176000
+ },
+ "finishedPack": {
+  "sha256": "6e61d8e952149be482dc55a48edc43526108ac2bbbf32c3046c212a5f94f6284",
+  "size": 603206928
+ },
+ "convertedCount": 544,
+ "unconvertible": 2,
+ "addOns": [
+  "res://port/player_body.gd",
+  "res://port/port_settings.gd"
+ ],
+ "patches": [
+  {
+   "path": "res://Cancerball.gdc",
+   "before": "2a50b235a32398d715c7083a873276291f85e3ae78446b1f159f0c6e406fda81",
+   "after": "f8f7903747aaff7264d2e901e3c18b077c3afc567b1562470392262c679d5379",
+   "delta": "00.delta"
+  },
+  {
+   "path": "res://Cutscenes/Consumer_Logo.gdc",
+   "before": "176e9c8914d1e679051971aff5976bd3336b9eaf23ee0a5b78c95bc0ff00848e",
+   "after": "8e5d4903dded5453c3b98483a0762edd857f85b2289bbf6416a2bc0011010e60",
+   "delta": "01.delta"
+  },
+  {
+   "path": "res://Cutscenes/lensflare.gdc",
+   "before": "7de43146142c003933874d396e74387aebc5452bc758fed4638e0cc5d39f17c1",
+   "after": "ff505034a004d68ba713ff080dc0a86e0c2201253844cdd98506e576c0737a7a",
+   "delta": "02.delta"
+  },
+  {
+   "path": "res://Cutscenes/zoomcamera.gdc",
+   "before": "3b1903beb3bff017fedf08be1c8571595c13fc4064870c2e1cf920e2acd24b4f",
+   "after": "515934b3bc4aee81b8f799633d5be54d4e837b0b5c06e99e6346d53218d889b7",
+   "delta": "03.delta"
+  },
+  {
+   "path": "res://Entities/Decals/Blooddecal.gdc",
+   "before": "2a30e521f46f2f497fb27791013a9b67474b088788c69752ee5c6abca07b557f",
+   "after": "b5e06a97caf13f8147319dc58658ba9a617825cd64acc4a73cbc7ab7f2ccaca0",
+   "delta": "04.delta"
+  },
+  {
+   "path": "res://Entities/Fish/Organ_Mesh.gdc",
+   "before": "44eeea7217fa954847e326849deda5bfeadae08428f1a511aed9676c708b9288",
+   "after": "4d13f1ccf55bc6bc8093f4bee1e9ae5da4f7d27702c495b86a3b61f58843057f",
+   "delta": "05.delta"
+  },
+  {
+   "path": "res://Entities/Hope_Eradicator.gdc",
+   "before": "c45e70d4d99810440427b7327b6df45532149f33faa38ae9a504a76b6b4d3d87",
+   "after": "f2221427d52189a5199d74b8bc404e8054461ffee43ef0d507439cdad4da4d60",
+   "delta": "06.delta"
+  },
+  {
+   "path": "res://Menu/Settings_Grid.gdc",
+   "before": "a118591cbdee0eff0008db3bbaf0a2f8b316ca2e06a71f5a6a3acac55d133a66",
+   "after": "51d7ce691257417b8c4c9ff9d89b76b0f1919ee9b380531d7e6bc76679a47418",
+   "delta": "07.delta"
+  },
+  {
+   "path": "res://Menu/WeaponViewport.gdc",
+   "before": "84638421875d81ee099dcc648883fb51d8b178b5d44e64532c85c78359113319",
+   "after": "4b9a9a7344137a8e7e9a791d828ae652cc5335421a574c9f775fd8a72f85a1a7",
+   "delta": "08.delta"
+  },
+  {
+   "path": "res://Menu_Test.gdc",
+   "before": "0c052620c236c0b8c9efd5d219877421004d57fbaa3891c6905d5b87f79d95bf",
+   "after": "5b5b570cb7ae5ef97a5aabbbd34c22b8fd41b1fc80cd83f9214ed812fe537c25",
+   "delta": "09.delta"
+  },
+  {
+   "path": "res://Player_Manager.gdc",
+   "before": "5ab0f2bbd2584d83481475c0bc89d50ea192ebd7698ccc432ef788b4c91edc1e",
+   "after": "c91cf916b23ac1e0abb95995372bb39b55c3e76b545491bdd76faec43cd07efc",
+   "delta": "10.delta"
+  },
+  {
+   "path": "res://Scripts/Abraxas_Laser.gdc",
+   "before": "1b38354a3d0e72b36a393e8bcb62ed1eec546692ebdd35afa688cb780351a4d2",
+   "after": "195e9d8b0bb0db7056f747d12069d1b05aa0de56138b2ae28cee3d6b7f3cf101",
+   "delta": "11.delta"
+  },
+  {
+   "path": "res://Scripts/Abraxas_Rocket.gdc",
+   "before": "94e105966d104f004a3ce9e66d3029c3999ba9bb4cb294475bb6eff9c55f60d0",
+   "after": "c90c4ff51b55d3e35e0d98f01738969f57f01de24b0defd556ca6e56ed2ca568",
+   "delta": "12.delta"
+  },
+  {
+   "path": "res://Scripts/Cutscene.gdc",
+   "before": "6b554a7017044cc8432f48d4404165f1bb823088bb7e80da81ea3286d5825b6d",
+   "after": "68f7e82e19d82ab1e0d2efb3412a5b9421f4e60b84c615d4372b18fe1f2f08de",
+   "delta": "13.delta"
+  },
+  {
+   "path": "res://Scripts/Elevator.gdc",
+   "before": "e7c608a009e2bf61281e185ac96836bd2a0d5f390fe46429680993305fb84d82",
+   "after": "782555783e423741230b8297e05b5ee4fbd3c8d533d66819b7c4ab13acb23311",
+   "delta": "14.delta"
+  },
+  {
+   "path": "res://Scripts/Player.gdc",
+   "before": "2d185f43ae8eac3ab1e01e5b2d060f780d6e643528b72efc44e2dde37bb98aff",
+   "after": "6c1a73154389ed2704e43253e27f292810440a6dac622b14b85affc52c22f9dd",
+   "delta": "15.delta"
+  },
+  {
+   "path": "res://Scripts/Pushblock.gdc",
+   "before": "290117196645b2f548c461909a5ea7105623f532898af24f11553968fad5c827",
+   "after": "85d3b83491aa6abf3c6fc700ec6e0ca78bbbc61ca46b14fde4579c3fd70009f5",
+   "delta": "16.delta"
+  },
+  {
+   "path": "res://Scripts/Slotmachine.gdc",
+   "before": "3fad12da4ba37ea882db6c290e2c160056698262ba553d81d89403a10c6261c0",
+   "after": "f3b6a31f17e8c1abbdddf2f38af297bfd595ecb6275552db7cc2b418bff44651",
+   "delta": "17.delta"
+  },
+  {
+   "path": "res://Scripts/Soul_Restorer.gdc",
+   "before": "166f2e27e53fe0dd1fe29df0565f4458c43f9e7f91658601db868d1d7c8ad4d6",
+   "after": "5539468641eb34f42228671680e1682c9623e93746a949d563cc95063dd911dd",
+   "delta": "18.delta"
+  },
+  {
+   "path": "res://Scripts/Special_Pushblock.gdc",
+   "before": "bd441a26cb4799376b1d98150cd5e6a2b780c14dfc3604defabc76e19265463b",
+   "after": "e3aee87e5537d5343f3eea8c2a62ea593864c114d99ff70314a3e4762ccaf571",
+   "delta": "19.delta"
+  },
+  {
+   "path": "res://Scripts/UI.gdc",
+   "before": "1df4f01e5320a2cba3b210d51915de4f2acbc56ae85904bdd9fc5732a400373a",
+   "after": "252d5dfcce68717aadff21f6116e540de9019ec555eec1070fb7b5e015c83eaa",
+   "delta": "20.delta"
+  },
+  {
+   "path": "res://Scripts/abraxas.gdc",
+   "before": "ba9d98876c652a37972ebf08f9cd5b6780ae47e7a5afba21da999ca5e4c6fe2f",
+   "after": "320a424c0e6fe827c6f515a621e0ff3ebdfcaf1d612edc792b05fd9ba4f3c67a",
+   "delta": "21.delta"
+  },
+  {
+   "path": "res://Scripts/speech_label.gdc",
+   "before": "0e6e684367c6d7cce4dbca05b20a6572bb27b4e2383cf339672db37376d5bebc",
+   "after": "f89f44c7cc7b0ecf12da6c1f48ffa6ddf02499c26c884f1f06e2e8468167d862",
+   "delta": "22.delta"
+  },
+  {
+   "path": "res://Scripts/weapon.gdc",
+   "before": "11cbce44330fc9c39207b6b83c2f3518a8c3eb54128ef1eec59591ff81d483c4",
+   "after": "98be5c64f03e55b24fa67c28727041dca3b8359b7a4c5a912f3a6797b323ca14",
+   "delta": "23.delta"
+  },
+  {
+   "path": "res://Shaders/PaletteLimiter.shader",
+   "before": "dfe86d7d5f5a395568052a995687ff07c125796771f18612bd2721cd783b0949",
+   "after": "02710767a18f3ce346fb867aac1adf0c1d1d1b124c7f5c5dfb807889b2990a0c",
+   "delta": "24.delta"
+  },
+  {
+   "path": "res://grid_enemy.gdc",
+   "before": "d96a9cbfc1906b05dfab3cd3e9034df8767269b4f042f1d67687193b18b66efd",
+   "after": "6e4553c792fab0852af3aadb43ab73bf7fe251e45982e4c9524a1d98ce33a681",
+   "delta": "25.delta"
+  },
+  {
+   "path": "res://project.binary",
+   "before": "51ee10f4e82a09761df07093c68a102e8a7d45b53136906015474e18f58fedfc",
+   "after": "1778d4328b9a7ba324623a0b7b5906cb2abbfef1394b9c578ed8a98d5bfdb359",
+   "delta": "26.delta"
+  },
+  {
+   "path": "res://snakehead.gdc",
+   "before": "4ca3cfc40f50f304e331f51022af218a0d7021a8f06d2d4437769921bf0e2902",
+   "after": "510ca271623aecf6e5382f7dc06552fdfb34afb4f3b028735aa8f5518713ca89",
+   "delta": "27.delta"
+  }
+ ]
+}

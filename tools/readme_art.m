@@ -945,6 +945,18 @@ static void divider(NSString *dir) {
 	save(im, dir, @"divider.png", 2, 12);
 }
 
+// The download button.
+static void button(NSString *dir) {
+	int W = 300, H = 58;
+	Img *im = img_new(W, H, v3(0, 0, 0));
+	tile(im, T_rust, 0, 0, W, H, 1, v3(1.05f, 1.05f, 1.05f));
+	fill(im, 0, 0, W, H, v3(0, 0, 0), 0.16f);
+	border(im, 0, 0, W, H, v3(1.0f, 0.90f, 0.72f), v3(0.10f, 0.04f, 0.02f), 3);
+	for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) text(im, SCRAWL, 25, @"Download for Mac", W / 2 + dx, 37 + dy, v3(0, 0, 0), 1, v3(0, 0, 0), 2);
+	text(im, SCRAWL, 25, @"Download for Mac", W / 2, 37, v3(1, 1, 1), 1, v3(0, 0, 0), 0);
+	save(im, dir, @"download.png", 2, 14);
+}
+
 int main(int argc, char **argv) {
 	@autoreleasepool {
 		NSString *dir = argc > 1 ? @(argv[1]) : @"assets/art";
@@ -963,6 +975,7 @@ int main(int argc, char **argv) {
 		if (!only.length || [only isEqual:@"chart"]) chart(dir);
 		if (!only.length || [only isEqual:@"settings"]) settings(dir);
 		if (!only.length || [only isEqual:@"divider"]) divider(dir);
+		if (!only.length || [only isEqual:@"download"]) button(dir);
 	}
 	return 0;
 }
