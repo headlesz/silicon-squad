@@ -1,7 +1,7 @@
-// Draws the pictures of README.md into assets/readme/.
+// Draws the pictures of README.md into assets/art/.
 //
 //   clang -O2 -fno-objc-arc -framework Foundation -framework CoreGraphics -framework CoreText \
-//         -framework ImageIO tools/readme_art.m -o /tmp/readme_art && /tmp/readme_art assets/readme
+//         -framework ImageIO tools/readme_art.m -o /tmp/readme_art && /tmp/readme_art assets/art
 //
 // A second argument draws one picture only: banner, stats, fps, settings, divider or textures.
 //
@@ -948,7 +948,7 @@ static void divider(NSString *dir) {
 
 int main(int argc, char **argv) {
 	@autoreleasepool {
-		NSString *dir = argc > 1 ? @(argv[1]) : @"assets/readme";
+		NSString *dir = argc > 1 ? @(argv[1]) : @"assets/art";
 		NSString *only = argc > 2 ? @(argv[2]) : @"";
 		[[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
 		textures();
