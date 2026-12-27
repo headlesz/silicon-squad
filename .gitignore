@@ -1,0 +1,9 @@
+out/
+shots/
+__pycache__/
+.DS_Store
+obj_*/
+nat_patched
+nat_ref
+home/
+projects/

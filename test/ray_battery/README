@@ -1,0 +1,15 @@
+Ray comparison harness (written by an independent reviewer of the port; C++ only, no game data).
+
+It builds the physics library twice, from a tree with the port's patch and from the untouched
+godot-3.5.2-stable tree, and casts the same random rays through 22 kinds of random worlds (boxes,
+spheres, capsules, cylinders, convex hulls, triangle meshes, height maps, compounds, sheared and
+far-away bodies, very long rays, tiny and huge shapes). For every ray the patched library answers
+twice, the stock way and with the port's shortcut, and the two answers must be identical bit for
+bit; a hash over the stock answers must equal the hash of the untouched library; and where a ray
+hits, it is cast again with the result callback preset to the next float above the hit, which is
+what an earlier hit a hair behind would leave.
+
+    ./build.sh <patched tree> <untouched tree>     (about ten seconds)
+    python3 battery.py                             (70 million rays, about four minutes)
+
+"TOTAL ... ALL OK" and exit code 0 mean no answer differs.

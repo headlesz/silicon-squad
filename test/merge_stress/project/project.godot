@@ -1,0 +1,19 @@
+; Synthetic stress test for the "merged draws" change of the GLES3 renderer (Godot 3.5.2 port).
+config_version=4
+
+[application]
+
+config/name="merge_stress"
+run/main_scene="res://main.tscn"
+
+[display]
+
+window/size/width=640
+window/size/height=480
+window/vsync/use_vsync=false
+window/dpi/allow_hidpi=false
+
+[rendering]
+
+quality/driver/driver_name="GLES3"
+quality/shadows/filter_mode=1

@@ -1,0 +1,1 @@
+[{"cmd": "wait", "sec": 2}, {"cmd": "level", "index": 11, "settle": 2}, {"cmd": "measure", "sec": 3, "label": "L11"}, {"cmd": "level", "index": 8, "settle": 2}, {"cmd": "measure", "sec": 3, "label": "L8"}, {"cmd": "level", "index": 2, "settle": 2}, {"cmd": "measure", "sec": 3, "label": "L2"}, {"cmd": "quit"}]

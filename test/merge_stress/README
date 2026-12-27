@@ -1,0 +1,53 @@
+Stress test for "merged draws" (GLES3 renderer, Godot 3.5.2 macOS port). Self-contained: project/ is a Godot
+project built entirely in GDScript (no assets); run_suite.py starts an engine binary on a copy of it (invisible
+window through CS_TEST_BACKGROUND=1, HOME redirected to ./home, timeout) and prints PASS/FAIL per scenario.
+
+One command per engine binary and thread mode ("RESULT: PASS" and exit code 0 = everything passed):
+
+  python3 run_suite.py <engine> --thread 1                      # main suite, render thread (the port's default), 4 min
+  python3 run_suite.py <engine> --thread 0                      # main suite, single thread
+  python3 run_suite.py <engine> --thread 1 --variant pool1mb    # 1 MB pool: budget hit, copies trimmed, pages made again
+  python3 run_suite.py <engine> --thread 1 --variant manyobj    # 69632 pool entries for 65536 slots
+  python3 run_suite.py <engine> --thread 1 --variant long       # 60 s of random mutations (--long-secs N)
+  ./run_all.sh <debug or asan engine>                           # all of the above in both thread modes, plus the variants
+                                                                # prepass, async, ldr_msaa, raytrace and --start-off
+  ./run_release.sh <release engine> [thread]                    # release builds: three processes, see below
+
+<engine> must be a debug or sanitizer build (DEBUG_ENABLED): the test switches the feature while it runs through
+GODOT_GLES3_MERGE_DRAWS and reads the CENSUS_MERGE lines (CS_DRAW_CENSUS=1), so it needs that temporary
+instrumentation. A binary whose name contains "asan" gets shorter animations and a longer timeout; any sanitizer
+report, script error, engine ERROR line, timeout or scenario without merged runs makes the run FAIL.
+Options: --only REGEX (scenario names), --groups a,b, --save-all (a PNG of every check), --start-off, --tag NAME,
+--parse-only (read an existing log again). Runs may go on side by side (every run gets its own project copy).
+Output: out/<tag>/engine.log, out/<tag>/result.json, and PNG pairs of every comparison that failed.
+
+What is checked. Every scenario freezes its scene and uses one or more of:
+  CHECK   feature on, on again, off, off again, on: the five viewport images (raw bytes, RGBA16F by default) must
+          be identical. The line also gives draw calls and vertex array binds per frame with and without the feature.
+  WATCH   after a mutation: every frame from the first one on is grabbed with the feature on (0.3-1.5 s, so the
+          frames in which copies are dropped, made again and first drawn are among them) and compared with a frame
+          drawn with the feature off.
+  REPLAY  things that never stop (objects moving every frame or jumping every 0.4 s, the camera, meshes rebuilt
+          every frame, a light, the feature switched off and on while things move): a frame-indexed animation is
+          drawn twice with the feature off and once with it on and compared frame by frame (SHA-256 of the image).
+Per scenario the summary gives the status, whether CENSUS_MERGE lines inside the scenario showed merged runs,
+and the largest number of draw calls the feature saved in its checks.
+INCONCLUSIVE = the picture is not stable with the feature off either, so the scenario proves nothing. Stock Godot
+does not keep the draw order of things that tie (coplanar surfaces, equal depth) from frame to frame, and the
+viewport texture is undefined between a change of the window size and the next frame (scenario dev_resize_grab,
+group dev, shows the latter); scenes are laid out to avoid both.
+selftest_detects_change shows that the comparison notices a 0.002 unit move and a 0.001 colour change.
+hitch_* (frame intervals, paced at 120 fps, while 2000 objects are pooled) and design_* (what gets merged at all)
+print measurements as NOTE lines; only their exactness checks decide pass/fail.
+
+Release builds cannot switch at run time and print no census: run_release.sh runs three processes: feature off
+(records a digest of every picture), feature off again (control), feature on (compared with the recording; a
+step that already differs in the control is INCONCLUSIVE). Draw calls of both runs show that merging was active.
+
+Notes on the variants: "async" needs GL_ARB_parallel_shader_compile or program binaries; on Apple's OpenGL the
+engine says "not supported" and the run tests nothing new. "raytrace" switches the project setting on; the log
+does not tell whether the ray tracer actually ran.
+
+Files: project/harness.gd (check/watch/replay, comparison, two-process mode), meshlib.gd (procedural meshes),
+scn_static.gd, scn_mutate.gd, scn_pool.gd (scenarios), main.gd (list of scenarios and groups).
+projects/ (generated project copies), home/ and out/ are created by the runs and can be deleted.

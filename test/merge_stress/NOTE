@@ -1,0 +1,6 @@
+This is the stress test an independent reviewer wrote for merged draws; README is theirs.
+Its normal mode switches the feature while the engine runs and reads counters that only the
+test builds made during development had; those hooks are not part of the shipped patch. What
+works with any build of the patched engine is the two-process form, run_release.sh: three
+runs of the suite (feature off, off again as a control, on) whose pictures are compared.
+The engine's window shows while it runs unless the build has the test hook CS_TEST_BACKGROUND.

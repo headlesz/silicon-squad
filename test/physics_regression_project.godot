@@ -1,0 +1,17 @@
+config_version=4
+
+[application]
+
+config/name="phystest"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="CrueltySquad_PortTest_phys"
+
+[physics]
+
+3d/physics_engine="Bullet"
+common/physics_fps=60
+
+[display]
+
+window/size/width=320
+window/size/height=200
